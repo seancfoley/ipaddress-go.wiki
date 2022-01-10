@@ -9,10 +9,10 @@ Creating, Parsing, Checking Host/Address/Subnet, Extracting Address/Subnet Info
 * [Check if Multicast](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#check-if-multicast)
 * [Control Parsing of IP Addresses with Fewer Segments than Standard](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
 
-Subnet or Range Containment Checks
+Subnet or Range Containment and Matching
 
-* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-subnet-contains-address-or-subnet)
-* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-address-or-subnet-falls-within-arbitrary-address-range)
+* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#check-if-subnet-contains-address-or-subnet)
+* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#check-if-address-or-subnet-falls-within-arbitrary-address-range)
 
 
 Subnetting and Other Subnet Operations
