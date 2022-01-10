@@ -1,41 +1,41 @@
 Creating, Parsing, Checking Host/Address/Subnet, Extracting Address/Subnet Info
 
-* [Parse IP Address or Subnet String](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-or-subnet-string)  
-* [Parse IP Address String with Prefix Length as Subnet or IP Address](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)
-* [Check if String is an IP Address or Host Name](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#check-if-string-is-an-ip-address-or-host-name)   
-* [Parse Socket Address](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-socket-address)
-* [Convert to/from byte[], int, BigInteger or InetAddress](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#convert-tofrom-bytes-int-biginteger-or-inetaddress)
-* [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
-* [Check if Multicast](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#check-if-multicast)
-* [Control Parsing of IP Addresses with Fewer Segments than Standard](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
+* [Parse IP Address or Subnet String](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-or-subnet-string)  
+* [Parse IP Address String with Prefix Length as Subnet or IP Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)
+* [Check if String is an IP Address or Host Name](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#check-if-string-is-an-ip-address-or-host-name)   
+* [Parse Socket Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-socket-address)
+* [Convert to/from byte[], int, BigInteger or InetAddress](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#convert-tofrom-bytes-int-biginteger-or-inetaddress)
+* [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
+* [Check if Multicast](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#check-if-multicast)
+* [Control Parsing of IP Addresses with Fewer Segments than Standard](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
 
 Subnet or Range Containment Checks
 
-* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-subnet-contains-address-or-subnet)
-* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-address-or-subnet-falls-within-arbitrary-address-range)
+* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-subnet-contains-address-or-subnet)
+* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching-Checks#check-if-address-or-subnet-falls-within-arbitrary-address-range)
 
 
 Subnetting and Other Subnet Operations
 
-* [Iterate through Subnet](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet)  
-* [Iterate through Subnet Boundaries](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet-boundaries)
-* [From Start and End Address, Get a Minimal List of CIDR Blocks Spanning the Range](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-cidr-blocks-spanning-the-range)
-* [From Start and End Address, Get a Single CIDR Block Covering Both](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-single-cidr-block-covering-both)
-* [Merge a List of Addresses or Subnets into a Minimal List of CIDR Blocks](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#merge-a-list-of-addresses-or-subnets-into-a-minimal-list-of-cidr-blocks)
-* [Break a CIDR Prefix Block into Direct Component Blocks](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#break-a-cidr-prefix-block-into-direct-component-blocks)
-* [Iteratively Break a CIDR Prefix Block into Component Blocks](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iteratively-break-a-cidr-prefix-block-into-component-blocks)
-* [Derive New Subnet from Existing CIDR Subnet](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#derive-new-subnet-from-existing-cidr-subnet)
-* [Remove Address or Subnet from Subnet](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#remove-address-or-subnet-from-subnet)
-* [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
+* [Iterate through Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet)  
+* [Iterate through Subnet Boundaries](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet-boundaries)
+* [From Start and End Address, Get a Minimal List of CIDR Blocks Spanning the Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-cidr-blocks-spanning-the-range)
+* [From Start and End Address, Get a Single CIDR Block Covering Both](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-single-cidr-block-covering-both)
+* [Merge a List of Addresses or Subnets into a Minimal List of CIDR Blocks](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#merge-a-list-of-addresses-or-subnets-into-a-minimal-list-of-cidr-blocks)
+* [Break a CIDR Prefix Block into Direct Component Blocks](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#break-a-cidr-prefix-block-into-direct-component-blocks)
+* [Iteratively Break a CIDR Prefix Block into Component Blocks](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iteratively-break-a-cidr-prefix-block-into-component-blocks)
+* [Derive New Subnet from Existing CIDR Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#derive-new-subnet-from-existing-cidr-subnet)
+* [Remove Address or Subnet from Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#remove-address-or-subnet-from-subnet)
+* [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 Converting to/from Other Formats
 
-* [Convert to Binary String](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-to-binary-string)  
-* [Convert to/from IPv6 Address from/to MAC Address](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv6-address-fromto-mac-address)  
-* [Convert to/from IPv4 Address from/to IPv6 Address](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv4-address-fromto-ipv6-address)
-* [Write/Read Addresses to/from Byte Buffer in Native Byte Order](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
+* [Convert to Binary String](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-to-binary-string)  
+* [Convert to/from IPv6 Address from/to MAC Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv6-address-fromto-mac-address)  
+* [Convert to/from IPv4 Address from/to IPv6 Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv4-address-fromto-ipv6-address)
+* [Write/Read Addresses to/from Byte Buffer in Native Byte Order](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
 
-<link rel="preload" href="https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1">
-<link rel="preload" href="https://github.com/seancfoley/IPAddress/wiki/Code-Examples-2">
-<link rel="preload" href="https://github.com/seancfoley/IPAddress/wiki/Code-Examples-3">
-<link rel="preload" href="https://github.com/seancfoley/IPAddress/wiki/Code-Examples-4">
+<link rel="preload" href="https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1">
+<link rel="preload" href="https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2">
+<link rel="preload" href="https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-3">
+<link rel="preload" href="https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-4">
