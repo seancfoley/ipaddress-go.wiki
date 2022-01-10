@@ -237,7 +237,7 @@ fmt.Printf("%v %v %v\n", address, address2, address3)
 &#8203;
 ## Convert to/from bytes, int, or big.Int
 
-Error handling not necessary because input slices are the correct size.
+Errors are returned when input slices and values are not the correct size, which is not the case in these examples.
 
 ### IP-version polymorphic to byte[] and back:
 ```go
