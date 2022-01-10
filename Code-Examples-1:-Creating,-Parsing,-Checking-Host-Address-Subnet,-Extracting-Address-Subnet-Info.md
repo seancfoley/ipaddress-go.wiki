@@ -1,0 +1,486 @@
+* [Parse IP Address or Subnet String](#parse-ip-address-or-subnet-string)  
+* [Parse IP Address String with Prefix Length as Subnet or IP Address](#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)  
+* [Check if String is an IP Address or Host Name](#check-if-string-is-an-ip-address-or-host-name)   
+* [Parse Socket Address](#parse-socket-address)
+* [Convert to/from byte[], int, or big.Int](#convert-tofrom-bytes-int-or-bigint)
+* [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
+* [Check if Multicast](#check-if-multicast)
+* [Control Parsing of IP Addresses with Fewer Segments than Standard](#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
+
+&#8203;
+## Parse IP Address or Subnet String
+
+Parses representations of IPv6 and IPv4 addresses and subnets.  For a list of supported formats, see [javadoc for IPAddressString](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/IPAddressString.html) or the [docs](https://seancfoley.github.io/IPAddress/ipaddress.html#supported-ip-address-parsing-formats) and [docs examples](https://seancfoley.github.io/IPAddress/ipaddress.html#parse-string-representation-of-ip-address-or-host-name)
+
+### *Go*
+Starting with address or subnet strings, use errors to handle invalid formats:
+```go
+ipv6AddrStr := ipaddr.NewIPAddressString("a:b:c:d::a:b/64")
+if ipAddr, err := ipv6AddrStr.ToAddress(); err != nil {
+	// err.Error() has validation error
+} else {
+	// use the address
+}
+```
+...or avoid errors, checking for nil:
+```go
+str := ipaddr.NewIPAddressString("a:b:c:d:e-f:f:1.2-3.3.4/64")
+addr := str.GetAddress()
+if addr != nil {
+	// use address
+}
+```
+Comparing to the analogous code with the Java library...
+### *Java*
+You can either validate using exceptions:
+
+```java
+try {
+	IPAddressString str = new IPAddressString("::1");
+	IPAddress addr = str.toAddress();
+	// use address
+} catch(AddressStringException e) {
+	// e.getMessage has validation error
+}
+```
+... or avoid exceptions, instead checking for null:
+```java
+IPAddressString str = new IPAddressString("a:b:c:d:e-f:f:1.2-3.3.4/64");
+IPAddress addr = str.getAddress();
+if(addr != null) {
+	// use address
+}
+```
+### *Kotlin*
+Starting with address or subnet strings, use exceptions to handle formats:
+```kotlin
+try {
+	val ipv6AddressStr = IPAddressString("a:b:c:d::a:b/64")
+	val ipv6Addr = ipv6AddressStr.toAddress()
+	// use address
+} catch(e: AddressStringException) {
+	// e.message has validation error
+}
+```
+...or use nullable types and safe calls to handle invalid or unexpected formats:
+```kotlin
+val ipv6v4Str = "a:b:c:d:e:f:1.2.3.4/112"
+val ipv6v4AddressStr = IPAddressString(ipv6v4Str)
+val ipAddr: IPAddress? = ipv6v4AddressStr.address
+```
+
+&#8203;
+## Parse IP Address String with Prefix Length as Subnet or IP Address
+In the IPAddress library, an IPAddress instance can be either an address or a subnet, which differs from most other libraries, which typically use separate types.  Using a single type simplifies code.  
+
+By default, CIDR IP addresses with a host of zero (or IPAddress ranges whose boundaries have hosts of zero) are treated as subnets, while CIDR IP addresses with non-zero hosts are treated as single addresses.  The bits beyond the prefix (as determined by the prefix length) form the host.  For example:
+```go
+parse("1.2.0.0/16") // this is a subnet of 65536 addresses, the 0.0 host makes it a network
+parse("1.2.3.4/16") // this is a single address, since the host is 3.4
+
+func parse(addressStr string) {
+	addr := ipaddr.NewIPAddressString(addressStr).GetAddress()
+	fmt.Printf("count of %v is %v\n", addressStr, addr.GetCount())
+}
+```
+Output:
+
+    count of 1.2.0.0/16 is 65536
+    count of 1.2.3.4/16 is 1
+
+This convention follows the same convention in common usage by network engineers.
+
+With this convention, the address 1.2.0.0/16, with a zero host, often called the _network address_, is the entire network of addresses with the same 16-bit prefix 1.2. Meanwhile, the address 1.2.3.4/16, with a non-zero host, is the single address 1.2.3.4 in that same network. [Sometimes](https://docs.python.org/3/library/ipaddress.html#interface-objects) it is [called](https://docs.oracle.com/javase/8/docs/api/java/net/InterfaceAddress.html) an _interface address_.
+
+The same convention applies to IPv6.
+
+If you wish to see the network and host bits, use the method `ToBinaryString()`
+
+### *To get just the single address*
+**Use GetLower()**
+```go
+parseAddress("1.2.0.0/16")
+parseAddress("1.2.3.4/16")
+		
+func parseAddress(addressStr string) {
+	addr := ipaddr.NewIPAddressString(addressStr).GetAddress().GetLower()
+	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
+}
+```
+Output:
+
+    count of 1.2.0.0/16 is 1
+    count of 1.2.3.4/16 is 1
+
+**Or use ToZeroHost()**
+```go
+parseAddressHost("1.2.0.0/16")
+parseAddressHost("1.2.3.4/16")
+		
+func parseAddressHost(addressStr string) {
+	addr := ipaddr.NewIPAddressString(addressStr).GetAddress()
+	if addr.IsSinglePrefixBlock() {
+		addr, _ = addr.ToZeroHost()
+		fmt.Print("zero host ")
+	}
+	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
+}
+```
+Output:
+
+    zero host count of 1.2.0.0/16 is 1
+    count of 1.2.3.4/16 is 1
+
+**Or parse separately from the prefix length:**
+```go
+parseHostAddress("1.2.0.0/16")
+parseHostAddress("1.2.3.4/16")
+		
+func parseHostAddress(addressStr string) {
+	addrStr := ipaddr.NewIPAddressString(addressStr)
+	addr := addrStr.GetHostAddress() // ignores prefix length
+	addr = addr.SetPrefixLen(addrStr.GetNetworkPrefixLen().Len())
+	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
+}
+```
+Output:
+
+    count of 1.2.0.0/16 is 1
+    count of 1.2.3.4/16 is 1
+
+### *To get just the prefix-block subnet*
+**Use toPrefixBlock()**
+```go
+parseSubnet("1.2.0.0/16")
+parseSubnet("1.2.3.4/16")
+
+func parseSubnet(str string) {
+	addr := ipaddr.NewIPAddressString(str).GetAddress().ToPrefixBlock()
+	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
+}
+```
+Output:
+
+    count of 1.2.0.0/16 is 65536
+    count of 1.2.0.0/16 is 65536
+
+The code above works the same way for IPv6 address strings with prefix lengths.
+
+
+&#8203;
+## Check if String is an IP Address or Host Name
+
+This code will not trigger a DNS lookup.
+```java
+check("1.2.3.4")
+check("1.2.a.4")
+check("::1")
+check("[::1]")
+check("1.2.?.4")
+
+func check(hostStr string) {
+	host := ipaddr.NewHostName(hostStr)
+	err := host.Validate()
+	if err == nil {
+		if host.IsAddress() {
+			fmt.Println("address: " + host.AsAddress().String())
+		} else {
+			fmt.Println("host name: " + host.String())
+		}
+	} else {
+		fmt.Println(err.Error())
+	}
+}
+```
+Output:
+```
+address: 1.2.3.4
+host name: 1.2.a.4
+address: ::1
+address: ::1
+1.2.?.4 Host error: invalid character at index 4
+```
+
+&#8203;
+## Parse Socket Address
+A socket address, or TCP address, consists of address and port, or possibly a host name and port.  Use HostName to parse.
+```go
+hostName := "[a:b:c:d:e:f:a:b]:8080"
+hostName2 := "1.2.3.4:8080"
+hostName3 := "github.com:8080"
+
+host := ipaddr.NewHostName(hostName)
+err := host.Validate()
+var address, address2, address3 *net.TCPAddr
+if err == nil {
+	address = host.ToNetTCPAddr()
+}
+host2 := ipaddr.NewHostName(hostName2)
+err2 := host2.Validate()
+if err2 == nil {
+	address2 = host2.ToNetTCPAddr()
+}
+host3 := ipaddr.NewHostName(hostName3)
+err3 := host3.Validate()
+if err3 == nil {
+	address3 = host3.ToNetTCPAddr()
+}
+
+if err != nil || err2 != nil || err3 != nil {
+	// handle improperly formatted host name or address string
+}
+// use socket addresses
+_, _, _ = address, address2, address3
+fmt.Printf("%v %v %v\n", address, address2, address3)
+```
+
+&#8203;
+## Convert to/from bytes, int, or big.Int
+
+Error handling not necessary because input slices are the correct size.
+
+### IP-version polymorphic to byte[] and back:
+```go
+loopback := ipaddr.NewIPAddressString("::1").GetAddress()
+bytes := loopback.Bytes()
+fmt.Println(bytes)
+backAgain, _ := ipaddr.NewIPAddressFromNetIP(bytes)
+fmt.Println(backAgain.String())
+```
+Output:
+
+    [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1]
+    ::1
+
+### IPv6 to big.Int and back:
+```go
+loopbackv6 := ipaddr.NewIPAddressString("::1").GetAddress()
+bigVal := loopbackv6.GetValue()
+fmt.Println(bigVal)
+backAgainv6, _ := ipaddr.NewIPv6AddressFromInt(bigVal)
+fmt.Println(backAgainv6)
+```
+Output:
+
+    1
+    ::1
+
+### IPv4 to int and back:
+```go
+loopbackv4 := ipaddr.NewIPAddressString("127.0.0.1").GetAddress().ToIPv4()
+val := loopbackv4.Uint32Value()
+fmt.Println(val)
+backAgainv4 := ipaddr.NewIPv4AddressFromUint32(val)
+fmt.Println(backAgainv4)
+```
+Output:
+```
+2130706433
+127.0.0.1
+```
+### IPv4/v6 to big.Int and back:
+```java
+loopback := ipaddr.NewIPAddressString("::1").GetAddress()
+value := loopback.GetValue()
+fmt.Println(value)
+var andAgain *ipaddr.IPAddress
+if loopback.IsIPv4() {
+	andAgain = ipaddr.NewIPv4AddressFromUint32(uint32(value.Uint64())).ToIP()
+} else {
+	andAgainv6, _ := ipaddr.NewIPv6AddressFromInt(value)
+	andAgain = andAgainv6.ToIP()
+}
+fmt.Println(andAgain)
+```
+Output:
+
+    1
+    ::1
+
+### IP-version polymorphic to big.Int and back:
+```go
+loopback := ipaddr.NewIPAddressString("::1").GetAddress()
+value := loopback.GetValue()
+fmt.Println(value)
+bigIntBytes := value.Bytes()
+valBytes := make([]byte, loopback.GetByteCount())
+copy(valBytes[len(valBytes)-len(bigIntBytes):], bigIntBytes)
+andAgain, _ := ipaddr.NewIPAddressFromNetIP(valBytes) // keys on byte length for version
+fmt.Println(andAgain)
+```
+Output:
+
+    1
+    ::1
+
+&#8203;
+## Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet
+The code is entirely polymorphic.  Note the [addresses are subnets since hosts are zero](#parse-prefixed-ip-address-string-as-subnet-or-ip-address).
+```go
+cidr("192.168.10.0/24")
+cidr("2001:db8:abcd:0012::/64")
+
+func cidr(str string) {
+	addrString := ipaddr.NewIPAddressString(str)
+	addr := addrString.GetAddress()
+	version := addrString.GetIPVersion()
+	segments := addr.GetSegments()
+	bitLength := addr.GetBitCount()
+	size := addr.GetCount()
+	prefixLen := addr.GetNetworkPrefixLen()
+	mask := addr.GetNetworkMask()
+	maskNoPrefix := mask.WithoutPrefixLen()
+
+	// three different ways to get the network address
+	networkAddr, _ := addr.Mask(mask)
+	networkAddrAnotherWay := addr.GetLower().WithoutPrefixLen()
+	zeroHost, _ := addr.ToZeroHost()
+	networkAddrOneMoreWay := zeroHost.WithoutPrefixLen()
+
+	fmt.Printf("%v address: %v\nprefix length: %v\nbit length: %v\nsegments: %v\n"+
+		"size: %v\nmask with prefix: %v\nmask: %v\nnetwork address: %v\n\n",
+		version, addr, prefixLen, bitLength, segments, size, mask, maskNoPrefix, networkAddr)
+
+	_, _ = networkAddrAnotherWay, networkAddrOneMoreWay
+}
+```
+Output:
+
+	IPv4 address: 192.168.10.0/24
+	prefix length: 24
+	bit length: 32
+	segments: [192 168 10 0-255]
+	size: 256
+	mask with prefix: 255.255.255.0
+	mask: 255.255.255.0
+	network address: 192.168.10.0/24
+
+	IPv6 address: 2001:db8:abcd:12::/64
+	prefix length: 64
+	bit length: 128
+	segments: [0x2001 0xdb8 0xabcd 0x12 0x0-0xffff 0x0-0xffff 0x0-0xffff 0x0-0xffff]
+	size: 18446744073709551616
+	mask with prefix: ffff:ffff:ffff:ffff::
+	mask: ffff:ffff:ffff:ffff::
+	network address: 2001:db8:abcd:12::/64
+
+
+
+&#8203;
+## Check if Multicast
+```go
+func isMulticast(addressStr string) {
+	addrString := ipaddr.NewIPAddressString(addressStr)
+	addr := addrString.GetAddress()
+	result := addr.IsMulticast()
+	fmt.Printf("%v is multicast %t\n", addr, result)
+}
+
+isMulticast("224.0.0.0/4")
+isMulticast("ff00::/64")
+isMulticast("224-239.0.0.1-5")
+isMulticast("1.0.0.0/4")
+isMulticast("fe::/64")
+```
+
+Output:
+
+    224.0.0.0/4 is multicast true
+    ff00::/64 is multicast true
+    224-239.0.0.1-5 is multicast true
+    1.0.0.0/4 is multicast false
+    fe::/64 is multicast false
+
+&#8203;
+## Control Parsing of IP Addresses with Fewer Segments than Standard
+
+If you type 23.23.43 into the address bar of some browsers, you will see it is interpreted as 23.23.0.43.  If you do the same with http://2222, you will see it interpreted as the IPv4 address 0.0.8.174.  Those strings are IPv4 string formats originally introduced by the [inet_aton](https://linux.die.net/man/3/inet_aton) utility in BSD Unix.  Those formats have persisted with inet_aton in the various Unix and Linux flavours, while spreading elsewhere into browsers and other software.
+
+If you wish, you can treat such addresses as invalid, using [validation parameters](https://seancfoley.github.io/IPAddress/ipaddress.html#address-or-host-name-validation-options). You can either do it on a case-by-case basis or make it the default behaviour.
+
+IP address strings:
+```go
+var strParams = new(addrstrparam.IPAddressStringParamsBuilder).Allow_inet_aton(false).ToParams()
+
+str := "23.23.43"
+
+// do not allow it this time
+addrStr := ipaddr.NewIPAddressStringParams(str, strParams)
+checkStr(addrStr.Wrap())
+
+// otherwise allowed, since the default validation options are permissive
+addrStr = ipaddr.NewIPAddressString(str)
+checkStr(addrStr.Wrap())
+
+// or make it default behaviour using your own function
+addrStr = NewIPAddressString(str)
+checkStr(addrStr.Wrap())
+
+func NewIPAddressString(str string) *ipaddr.IPAddressString {
+	return ipaddr.NewIPAddressStringParams(str, strParams)
+}
+
+func checkStr(addrStr ipaddr.ExtendedIdentifierString) {
+	if addr, err := addrStr.ToAddress(); err == nil {
+		fmt.Println("address: " + addr.String())
+	} else {
+		fmt.Println(err.Error())
+	}
+}
+```
+Output:
+```
+23.23.43 IP Address error: options do not allow IPv4 address with less than four segments
+address: 23.23.0.43
+23.23.43 IP Address error: options do not allow IPv4 address with less than four segments
+```
+Host names:
+```go
+var hostParams = new(addrstrparam.HostNameParamsBuilder).GetIPAddressParamsBuilder().Allow_inet_aton(false).GetParentBuilder().ToParams()
+
+str := "23.23.43"
+
+// do not allow it this time
+hostName := ipaddr.NewHostNameParams(str, hostParams)
+checkStr(hostName.Wrap())
+
+// otherwise allowed
+hostName = ipaddr.NewHostName(str)
+checkStr(hostName.Wrap())
+
+// or make it default behaviour using fixed params with your own class
+hostName = NewHostName(str)
+checkStr(hostName.Wrap())
+
+func NewHostName(str string) *ipaddr.HostName {
+	return ipaddr.NewHostNameParams(str, hostParams)
+}
+```
+Output:
+```
+23.23.43 Host error: invalid host
+address: 23.23.0.43
+23.23.43 Host error: invalid host
+```
+You can also be more specific, using [allow_inet_aton_joined_segments](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_joined_segments-boolean-), [allow_inet_aton_hex](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_hex-boolean-), [allow_inet_aton_octal](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_octal-boolean-), or [allowSingleSegment](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/IPAddressStringParameters.Builder.html#allowSingleSegment-boolean-).  
+
+The allowSingleSegment parameter also applies to IPv6, for which 32 hex characters can be parsed an an IPv6 address.
+```go
+strParams := new(addrstrparam.IPAddressStringParamsBuilder).AllowSingleSegment(false).ToParams()
+
+str := "aaaabbbbccccddddeeeeffffaaaabbbb"
+
+	// do not allow it this time
+	addrStr := ipaddr.NewIPAddressStringParams(str, strParams)
+	checkStr(addrStr.Wrap())
+
+	// otherwise allowed
+	addrStr = ipaddr.NewIPAddressString(str)
+	checkStr(addrStr.Wrap())
+````
+
+Output:
+```
+aaaabbbbccccddddeeeeffffaaaabbbb IP Address error: validation options do not allow you to specify a non-segmented single value
+address: aaaa:bbbb:cccc:dddd:eeee:ffff:aaaa:bbbb
+```
