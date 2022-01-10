@@ -2,7 +2,7 @@
 * [Parse IP Address String with Prefix Length as Subnet or IP Address](#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)  
 * [Check if String is an IP Address or Host Name](#check-if-string-is-an-ip-address-or-host-name)   
 * [Parse Socket Address](#parse-socket-address)
-* [Convert to/from byte[], int, or big.Int](#convert-tofrom-bytes-int-or-bigint)
+* [Convert to/from []byte, int, or big.Int](#convert-tofrom-bytes-int-or-bigint)
 * [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
 * [Check if Multicast](#check-if-multicast)
 * [Control Parsing of IP Addresses with Fewer Segments than Standard](#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
