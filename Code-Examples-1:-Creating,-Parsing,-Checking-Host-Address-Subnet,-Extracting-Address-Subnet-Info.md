@@ -470,13 +470,13 @@ strParams := new(addrstrparam.IPAddressStringParamsBuilder).AllowSingleSegment(f
 
 str := "aaaabbbbccccddddeeeeffffaaaabbbb"
 
-	// do not allow it this time
-	addrStr := ipaddr.NewIPAddressStringParams(str, strParams)
-	checkStr(addrStr.Wrap())
+// do not allow it this time
+addrStr := ipaddr.NewIPAddressStringParams(str, strParams)
+checkStr(addrStr.Wrap())
 
-	// otherwise allowed
-	addrStr = ipaddr.NewIPAddressString(str)
-	checkStr(addrStr.Wrap())
+// otherwise allowed
+addrStr = ipaddr.NewIPAddressString(str)
+checkStr(addrStr.Wrap())
 ````
 
 Output:
