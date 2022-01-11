@@ -98,7 +98,7 @@ type ConversionFlags struct {
 }
 
 // ToIPv6 converts an IPv4 address to IPv6 based on the flags
-func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Address {
+func (flags *ConversionFlags) ToIPv6(ipv4Address *ipaddr.IPv4Address) *ipaddr.IPv6Address {
 	zero := ipaddr.NewIPv6Segment(0)
 	var segs []*ipaddr.IPv6AddressSegment
 	switch {
@@ -110,7 +110,7 @@ func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Ad
 		segs[3], _ = flags.teredoServer.GetSegment(2).Join(flags.teredoServer.GetSegment(3))
 		segs[4] = ipaddr.NewIPv6Segment(flags.teredoFlags)
 		segs[5] = ipaddr.NewIPv6Segment(^flags.teredoPort)
-		embeddedVal := ^address.Uint32Value()
+		embeddedVal := ^ipv4Address.Uint32Value()
 		segs[6] = ipaddr.NewIPv6Segment(ipaddr.IPv6SegInt(embeddedVal >> 16))
 		segs[7] = ipaddr.NewIPv6Segment(ipaddr.IPv6SegInt(embeddedVal & 0xffff))
 		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
@@ -119,37 +119,37 @@ func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Ad
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[1], segs[2], segs[3], segs[4], segs[5] = zero, zero, zero, zero, zero
 		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
-		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		addr, _ := ipv4Address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
 	case flags.isIsatap:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[1], segs[2], segs[3], segs[4] = zero, zero, zero, zero
 		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
 		segs[5] = ipaddr.NewIPv6Segment(0x5efe)
-		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		addr, _ := ipv4Address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
 	case flags.isIPv4Translatable:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0], segs[1], segs[2], segs[3], segs[5] = zero, zero, zero, zero, zero
 		segs[4] = ipaddr.NewIPv6Segment(0xffff)
-		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		addr, _ := ipv4Address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
 	case flags.is6To4:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0] = ipaddr.NewIPv6Segment(0x2002)
-		segs[1], _ = address.GetSegment(0).Join(address.GetSegment(1))
-		segs[2], _ = address.GetSegment(2).Join(address.GetSegment(3))
+		segs[1], _ = ipv4Address.GetSegment(0).Join(ipv4Address.GetSegment(1))
+		segs[2], _ = ipv4Address.GetSegment(2).Join(ipv4Address.GetSegment(3))
 		segs[3], segs[4], segs[5], segs[6], segs[7] = zero, zero, zero, zero, zero
 		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
 		return addr
 	case flags.isIPv4Mapped:
-		addr, _ := address.GetIPv4MappedAddress()
+		addr, _ := ipv4Address.GetIPv4MappedAddress()
 		return addr
-	case address.IsLoopback():
+	case ipv4Address.IsLoopback():
 		return ipaddr.IPv6Network.GetLoopback()
 	default:
 		// default conversion is IPv4-mapped
-		addr, _ := address.GetIPv4MappedAddress()
+		addr, _ := ipv4Address.GetIPv4MappedAddress()
 		return addr
 	}
 }
