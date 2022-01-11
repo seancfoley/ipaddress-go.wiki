@@ -1,0 +1,314 @@
+* [Convert to Binary String](#convert-to-binary-string)  
+* [Convert to/from IPv6 Address from/to MAC Address](#convert-tofrom-ipv6-address-fromto-mac-address)  
+* [Convert to/from IPv4 Address from/to IPv6 Address](#convert-tofrom-ipv4-address-fromto-ipv6-address)
+* [Write/Read Addresses to/from Byte Buffer in Native Byte Order](#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
+
+&#8203;
+## Convert to Binary String
+```go
+str := "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+addrStr := ipaddr.NewIPAddressString(str)
+addr := addrStr.GetAddress()
+binaryStr, _ := addr.ToBinaryString(false)
+fmt.Println(binaryStr)
+```
+Output:
+```	
+00100000000000010000110110111000100001011010001100000000000000000000000000000000100010100010111000000011011100000111001100110100
+```
+&#8203;
+
+## Convert to/from IPv6 Address from/to MAC Address
+```go
+// start with a /64 prefix and a mac address
+subnet := ipaddr.NewIPAddressString("1111:2222:3333:4444::/64").
+	GetAddress().ToIPv6()
+mac := ipaddr.NewMACAddressString("aa:bb:cc:dd:ee:ff").GetAddress()
+
+// break into the components and combine ourselves
+prefix := subnet.GetNetworkSection()
+macConverted, _ := mac.ToEUI64IPv6()
+converted, _ := ipaddr.NewIPv6Address(prefix.Append(macConverted))
+fmt.Printf("combined %v with %v resulting in %v\n", subnet, mac, converted)
+
+// or use a shortcut
+convertedAgain, _ := ipaddr.NewIPv6AddressFromMAC(subnet, mac)
+fmt.Printf("combined %v with %v resulting in %v\n", subnet, mac, convertedAgain)
+
+// back to mac again
+macAgain, _ := converted.ToEUI(false)
+fmt.Println("extracted", macAgain.String())
+
+// convert to the link-local IPv6 address
+linkLocal, _ := macAgain.ToLinkLocalIPv6()
+fmt.Printf("converted %v to link local %v\n", mac, linkLocal)
+```
+Output:
+
+    combined 1111:2222:3333:4444::/64 with aa:bb:cc:dd:ee:ff resulting in 1111:2222:3333:4444:a8bb:ccff:fedd:eeff/64
+    combined 1111:2222:3333:4444::/64 with aa:bb:cc:dd:ee:ff resulting in 1111:2222:3333:4444:a8bb:ccff:fedd:eeff/64
+    extracted aa:bb:cc:dd:ee:ff
+    converted aa:bb:cc:dd:ee:ff to link local fe80::a8bb:ccff:fedd:eeff
+
+&#8203;
+## Convert to/from IPv4 Address from/to IPv6 Address
+
+The library provides numerous common standard conversions between IPv4 and IPv6, if you are using a tunneling solution or other IPv4/v6 transition mechanism for managing IPv4/IPv6 integration.  Such conversion methods generally insert an IPv4 address into the lower 4 bytes of a 16-byte IPv6 address.
+
+Starting with an IPv6 address, the following `convert` method checks for various conversion formats, such as Teredo, 6 to 4, 6 over 4, Isatap, IPv4-translation, and IPv4-mapping.  It returns the converted address and an instance of ConversionFlags that indicates how the IPv4 address was converted from IPv6, so that it can be converted back again.
+```go
+func convert(ipv6Address *ipaddr.IPv6Address) (*ipaddr.IPv4Address, *ConversionFlags) {
+	var result *ipaddr.IPv4Address
+	flags := ConversionFlags{}
+	switch {
+	case ipv6Address.IsTeredo():
+		flags.isTeredo = true
+
+	}
+	if flags.isTeredo = ipv6Address.IsTeredo(); flags.isTeredo {
+		embedded, _ := ipv6Address.GetEmbeddedIPv4Address()
+		result = ipaddr.NewIPv4AddressFromUint32(^embedded.Uint32Value())
+		flags.teredoServer, _ = ipv6Address.GetEmbeddedIPv4AddressAt(4)
+		flags.teredoFlags = ipv6Address.GetSegment(4).GetIPv6SegmentValue()
+		flags.teredoPort = ^ipv6Address.GetSegment(5).GetIPv6SegmentValue()
+	} else if flags.is6To4 = ipv6Address.Is6To4(); flags.is6To4 {
+		result, _ = ipv6Address.Get6To4IPv4Address()
+	} else if flags.is6Over4 = ipv6Address.Is6Over4(); flags.is6Over4 {
+		result, _ = ipv6Address.GetEmbeddedIPv4Address()
+	} else if flags.isIsatap = ipv6Address.IsIsatap(); flags.isIsatap {
+		result, _ = ipv6Address.GetEmbeddedIPv4Address()
+	} else if flags.isIPv4Translatable = ipv6Address.IsIPv4Translatable(); flags.isIPv4Translatable {
+		result, _ = ipv6Address.GetEmbeddedIPv4Address()
+	} else if flags.isIPv4Mapped = ipv6Address.IsIPv4Mapped(); flags.isIPv4Mapped {
+		result, _ = ipv6Address.GetEmbeddedIPv4Address()
+	} else if ipv6Address.IsLoopback() {
+		result = ipaddr.IPv4Network.GetLoopback()
+	}
+	return result, &flags
+}
+
+type ConversionFlags struct {
+	isTeredo, is6To4, is6Over4, isIsatap, isIPv4Translatable, isIPv4Mapped bool
+
+	teredoFlags  uint16
+	teredoPort   uint16
+	teredoServer *ipaddr.IPv4Address
+}
+
+// ToIPv6 converts an IPv4 address to IPv6 based on the flags
+func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Address {
+	zero := ipaddr.NewIPv6Segment(0)
+	var segs []*ipaddr.IPv6AddressSegment
+	if flags.isTeredo {
+		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
+		segs[0] = ipaddr.NewIPv6Segment(0x2001)
+		segs[1] = zero
+		segs[2], _ = flags.teredoServer.GetSegment(0).Join(flags.teredoServer.GetSegment(1))
+		segs[3], _ = flags.teredoServer.GetSegment(2).Join(flags.teredoServer.GetSegment(3))
+		segs[4] = ipaddr.NewIPv6Segment(flags.teredoFlags)
+		segs[5] = ipaddr.NewIPv6Segment(^flags.teredoPort)
+		embeddedVal := ^address.Uint32Value()
+		segs[6] = ipaddr.NewIPv6Segment(ipaddr.IPv6SegInt(embeddedVal >> 16))
+		segs[7] = ipaddr.NewIPv6Segment(ipaddr.IPv6SegInt(embeddedVal & 0xffff))
+		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
+		return addr
+	} else if flags.is6Over4 {
+		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
+		segs[1], segs[2], segs[3], segs[4], segs[5] = zero, zero, zero, zero, zero
+		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
+		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		return addr
+	} else if flags.isIsatap {
+		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
+		segs[1], segs[2], segs[3], segs[4] = zero, zero, zero, zero
+		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
+		segs[5] = ipaddr.NewIPv6Segment(0x5efe)
+		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		return addr
+	} else if flags.isIPv4Translatable {
+		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
+		segs[0], segs[1], segs[2], segs[3], segs[5] = zero, zero, zero, zero, zero
+		segs[4] = ipaddr.NewIPv6Segment(0xffff)
+		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
+		return addr
+	} else if flags.is6To4 {
+		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
+		segs[0] = ipaddr.NewIPv6Segment(0x2002)
+		segs[1], _ = address.GetSegment(0).Join(address.GetSegment(1))
+		segs[2], _ = address.GetSegment(2).Join(address.GetSegment(3))
+		segs[3], segs[4], segs[5], segs[6], segs[7] = zero, zero, zero, zero, zero
+		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
+		return addr
+	} else if flags.isIPv4Mapped {
+		addr, _ := address.GetIPv4MappedAddress()
+		return addr
+	} else if address.IsLoopback() {
+		return ipaddr.IPv6Network.GetLoopback()
+	}
+	// default conversion is IPv4-mapped
+	addr, _ := address.GetIPv4MappedAddress()
+	return addr
+}
+```
+Here we show some sample code demonstrating the various conversions.  
+```go
+addressStrs := []string{
+	"1.2.3.4",
+	"a:b:c:d:e:f:a:b",
+	"::ffff:a:b", // IPv4-mapped
+	"::1",
+	"2002:c000:0204::", // 6 to 4 192.0.2.4
+	"2001:0000:4136:e378:8000:63bf:3fff:fdd2", // Teredo, 192.0.2.45
+	"fe80::192.0.2.142",                       // 6 over 4
+	"::ffff:0:192.0.2.4",                      // IPv4-translatable
+	"fe80::0000:5efe:192.0.2.143",             // Isatap
+}
+for _, addrStr := range addressStrs {
+	address := ipaddr.NewIPAddressString(addrStr).GetAddress()
+	var converted, convertedBack *ipaddr.IPAddress
+	if address.IsIPv4() {
+		convertedIPv4, _ := address.ToIPv4().GetIPv4MappedAddress()
+		converted = convertedIPv4.ToIP()
+		convertedBackIPv6, _ := convertedIPv4.GetEmbeddedIPv4Address()
+		convertedBack = convertedBackIPv6.ToIP()
+	} else {
+		convertedIPv6, flags := convert(address.ToIPv6())
+		converted = convertedIPv6.ToIP()
+		if converted != nil {
+			convertedBack = flags.ToIPv6(convertedIPv6).ToIP()
+		}
+	}
+	fmt.Println("\nstarting with", address)
+	if converted != nil {
+		fmt.Println("converted to", converted)
+		if convertedBack != nil {
+			fmt.Println("converted back to", convertedBack)
+		} else {
+			fmt.Println("not convertible back")
+		}
+	} else {
+		fmt.Println("not convertible")
+	}
+}
+```
+Output:
+```
+starting with 1.2.3.4
+converted to ::ffff:102:304
+converted back to 1.2.3.4
+
+starting with a:b:c:d:e:f:a:b
+not convertible
+
+starting with ::ffff:a:b
+converted to 0.10.0.11
+converted back to ::ffff:a:b
+
+starting with ::1
+converted to 127.0.0.1
+converted back to ::1
+
+starting with 2002:c000:204::
+converted to 192.0.2.4
+converted back to 2002:c000:204::
+
+starting with 2001:0:4136:e378:8000:63bf:3fff:fdd2
+converted to 192.0.2.45
+converted back to 2001:0:4136:e378:8000:63bf:3fff:fdd2
+
+starting with fe80::c000:28e
+converted to 192.0.2.142
+converted back to fe80::c000:28e
+
+starting with ::ffff:0:c000:204
+converted to 192.0.2.4
+converted back to ::ffff:0:c000:204
+
+starting with fe80::5efe:c000:28f
+converted to 192.0.2.143
+converted back to fe80::5efe:c000:28f
+```
+
+&#8203;
+## Write/Read Addresses to/from Byte Buffer in Native Byte Order
+
+Addresses transmitted across a network as multi-byte integers, such as in the header of an IPv4 or IPv6 packet, are in network byte order (big endian), the IP protocol standard ordering of bytes for multi-byte integers.
+
+IPAddress uses the same ordering for segments, byte arrays and integers, much like net.IP.
+
+When using a native integer on a little-endian machine, or any other address value in little-endian byte order, you can switch the byte order before writing, or after reading.  Most architectures in widespread use today use little-endian, whether Intel/AMD (MacOs or Windows), ARM (supports both, but most devices using ARM are little-endian), IBM Power (was big-endian but now little), so doing the byte reversal between network and native architecture is common.
+
+The example separates IPv4 from IPv6, writes each set to a byte buffer in native byte order, then reads the addresses back in again from each buffer.
+```go
+ipAddrStrings := getAddressStrings(
+	"1.2.3.4",
+	"1:2:3:4:5:6:7:8",
+	"127.0.0.1",
+	"::1")
+ipv4Bytes := writeToBuffer(filterByVersion(ipaddr.IPv4, ipAddrStrings))
+ipv6Bytes := writeToBuffer(filterByVersion(ipaddr.IPv6, ipAddrStrings))
+ipv4Addresses := readFromBuffer(ipv4Bytes, ipaddr.IPv4ByteCount)
+ipv6Addresses := readFromBuffer(ipv6Bytes, ipaddr.IPv6ByteCount)
+fmt.Println(ipaddr.IPv4+":", ipv4Addresses)
+fmt.Println(ipaddr.IPv6+":", ipv6Addresses)
+
+func getAddressStrings(addrStrs ...string) (res []ipaddr.IPAddressString) {
+	res = make([]ipaddr.IPAddressString, len(addrStrs))
+	for i, str := range addrStrs {
+		res[i] = *ipaddr.NewIPAddressString(str)
+	}
+	return
+}
+
+func filterByVersion(version ipaddr.IPVersion, ipAddrStrs []ipaddr.IPAddressString) []ipaddr.IPAddress {
+	res := make([]ipaddr.IPAddress, 0, len(ipAddrStrs))
+	for _, str := range ipAddrStrs {
+		if str.GetIPVersion().Equal(version) {
+			res = append(res, *str.GetAddress())
+		}
+	}
+	return res
+}
+
+func isLittleEndian() bool {
+	buf := [2]byte{}
+	*(*uint16)(unsafe.Pointer(&buf[0])) = uint16(0xff00)
+	return buf[1] == 0xff
+}
+
+func writeToBuffer(ipAddresses []ipaddr.IPAddress) []byte {
+	if len(ipAddresses) > 0 {
+		addrByteCount := ipAddresses[0].GetByteCount()
+		buf := make([]byte, len(ipAddresses)*addrByteCount)
+		isLittleEndian := isLittleEndian()
+		for i, addr := range ipAddresses {
+			if isLittleEndian {
+				addrPtr, _ := addr.ReverseBytes()
+				addr = *addrPtr
+			}
+			addr.CopyBytes(buf[i*addrByteCount:])
+		}
+		return buf
+	}
+	return nil
+}
+
+func readFromBuffer(bytes []byte, addressByteCount int) []ipaddr.IPAddress {
+	result := make([]ipaddr.IPAddress, 0, len(bytes)/addressByteCount)
+	isLittleEndian := isLittleEndian()
+	for i, j := 0, addressByteCount; i < len(bytes); i, j = j, j+addressByteCount {
+		addr, _ := ipaddr.NewIPAddressFromNetIP(bytes[i:j])
+		if isLittleEndian {
+			addr, _ = addr.ReverseBytes()
+		}
+		result = append(result, *addr)
+	}
+	return result
+}
+```
+The output shows the addresses read back from the two buffers, which matches the original four addresses.
+
+Output:
+
+	IPv4: [1.2.3.4 127.0.0.1]
+	IPv6: [1:2:3:4:5:6:7:8 ::1]
