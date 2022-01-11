@@ -216,7 +216,8 @@ func listByDecreasingSize(subnet *ipaddr.IPAddress, bitShift int) {
 	fmt.Printf("%v size %v\n", subnet, subnet.GetCount())
 	nextIndent := ""
 
-	for subnetPrefixBits := subnetPrefixLength.Len(); subnetPrefixBits+bitShift <= subnet.GetBitCount(); {
+	subPrefLen := subnetPrefixLength.Len()
+	for subnetPrefixBits := subPrefLen; subnetPrefixBits+bitShift <= subnet.GetBitCount(); {
 		// adjust original subnet prefix length
 		subnetPrefixBits += bitShift
 		blocks := subnet.SetPrefixLen(subnetPrefixBits)
