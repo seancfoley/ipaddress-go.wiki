@@ -469,7 +469,7 @@ func split(block *ipaddr.IPAddress, index int, allSplits []*ipaddr.IPAddress) []
 }
 ```
 This additional code shows how to go in the reverse direction, first merging to a minimal list of blocks, then merging to a minimal list of ranges.  Alternatively, the code could be shortened by switching the blocks to ranges right away, following with just a single merge of ranges.
-```java
+```go
 func reverse(rng *ipaddr.IPAddressSeqRange, allSplits []*ipaddr.IPAddress) {
 	// merge to a minimal list of blocks
 	merged := rng.GetLower().MergeToSequentialBlocks(allSplits...)
