@@ -63,25 +63,27 @@ func convert(ipv6Address *ipaddr.IPv6Address) (*ipaddr.IPv4Address, *ConversionF
 	switch {
 	case ipv6Address.IsTeredo():
 		flags.isTeredo = true
-
-	}
-	if flags.isTeredo = ipv6Address.IsTeredo(); flags.isTeredo {
 		embedded, _ := ipv6Address.GetEmbeddedIPv4Address()
 		result = ipaddr.NewIPv4AddressFromUint32(^embedded.Uint32Value())
 		flags.teredoServer, _ = ipv6Address.GetEmbeddedIPv4AddressAt(4)
 		flags.teredoFlags = ipv6Address.GetSegment(4).GetIPv6SegmentValue()
 		flags.teredoPort = ^ipv6Address.GetSegment(5).GetIPv6SegmentValue()
-	} else if flags.is6To4 = ipv6Address.Is6To4(); flags.is6To4 {
+	case ipv6Address.Is6To4():
+		flags.is6To4 = true
 		result, _ = ipv6Address.Get6To4IPv4Address()
-	} else if flags.is6Over4 = ipv6Address.Is6Over4(); flags.is6Over4 {
+	case ipv6Address.Is6Over4():
+		flags.is6Over4 = true
 		result, _ = ipv6Address.GetEmbeddedIPv4Address()
-	} else if flags.isIsatap = ipv6Address.IsIsatap(); flags.isIsatap {
+	case ipv6Address.IsIsatap():
+		flags.isIsatap = true
 		result, _ = ipv6Address.GetEmbeddedIPv4Address()
-	} else if flags.isIPv4Translatable = ipv6Address.IsIPv4Translatable(); flags.isIPv4Translatable {
+	case ipv6Address.IsIPv4Translatable():
+		flags.isIPv4Translatable = true
 		result, _ = ipv6Address.GetEmbeddedIPv4Address()
-	} else if flags.isIPv4Mapped = ipv6Address.IsIPv4Mapped(); flags.isIPv4Mapped {
+	case ipv6Address.IsIPv4Mapped():
+		flags.isIPv4Mapped = true
 		result, _ = ipv6Address.GetEmbeddedIPv4Address()
-	} else if ipv6Address.IsLoopback() {
+	case ipv6Address.IsLoopback():
 		result = ipaddr.IPv4Network.GetLoopback()
 	}
 	return result, &flags
@@ -99,7 +101,8 @@ type ConversionFlags struct {
 func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Address {
 	zero := ipaddr.NewIPv6Segment(0)
 	var segs []*ipaddr.IPv6AddressSegment
-	if flags.isTeredo {
+	switch {
+	case flags.isTeredo:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0] = ipaddr.NewIPv6Segment(0x2001)
 		segs[1] = zero
@@ -112,26 +115,26 @@ func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Ad
 		segs[7] = ipaddr.NewIPv6Segment(ipaddr.IPv6SegInt(embeddedVal & 0xffff))
 		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
 		return addr
-	} else if flags.is6Over4 {
+	case flags.is6Over4:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[1], segs[2], segs[3], segs[4], segs[5] = zero, zero, zero, zero, zero
 		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
 		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
-	} else if flags.isIsatap {
+	case flags.isIsatap:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[1], segs[2], segs[3], segs[4] = zero, zero, zero, zero
 		segs[0] = ipaddr.NewIPv6Segment(0xfe80)
 		segs[5] = ipaddr.NewIPv6Segment(0x5efe)
 		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
-	} else if flags.isIPv4Translatable {
+	case flags.isIPv4Translatable:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0], segs[1], segs[2], segs[3], segs[5] = zero, zero, zero, zero, zero
 		segs[4] = ipaddr.NewIPv6Segment(0xffff)
 		addr, _ := address.GetIPv6Address(ipaddr.NewIPv6Section(segs))
 		return addr
-	} else if flags.is6To4 {
+	case flags.is6To4:
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0] = ipaddr.NewIPv6Segment(0x2002)
 		segs[1], _ = address.GetSegment(0).Join(address.GetSegment(1))
@@ -139,15 +142,16 @@ func (flags *ConversionFlags) ToIPv6(address *ipaddr.IPv4Address) *ipaddr.IPv6Ad
 		segs[3], segs[4], segs[5], segs[6], segs[7] = zero, zero, zero, zero, zero
 		addr, _ := ipaddr.NewIPv6AddressFromSegs(segs)
 		return addr
-	} else if flags.isIPv4Mapped {
+	case flags.isIPv4Mapped:
 		addr, _ := address.GetIPv4MappedAddress()
 		return addr
-	} else if address.IsLoopback() {
+	case address.IsLoopback():
 		return ipaddr.IPv6Network.GetLoopback()
+	default:
+		// default conversion is IPv4-mapped
+		addr, _ := address.GetIPv4MappedAddress()
+		return addr
 	}
-	// default conversion is IPv4-mapped
-	addr, _ := address.GetIPv4MappedAddress()
-	return addr
 }
 ```
 Here we show some sample code demonstrating the various conversions.  
