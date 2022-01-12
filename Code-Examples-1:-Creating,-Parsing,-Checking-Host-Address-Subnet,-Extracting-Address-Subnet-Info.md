@@ -462,7 +462,7 @@ Output:
 address: 23.23.0.43
 23.23.43 Host error: invalid host
 ```
-You can also be more specific, using [allow_inet_aton_joined_segments](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_joined_segments-boolean-), [allow_inet_aton_hex](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_hex-boolean-), [allow_inet_aton_octal](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/ipv4/IPv4AddressStringParameters.Builder.html#allow_inet_aton_octal-boolean-), or [allowSingleSegment](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/IPAddressStringParameters.Builder.html#allowSingleSegment-boolean-).  
+You can also be more specific, using [allow_inet_aton_joined_segments](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr/addrstrparam#IPv4AddressStringParamsBuilder.Allow_inet_aton_joinedSegments), [allow_inet_aton_hex](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr/addrstrparam#IPv4AddressStringParamsBuilder.Allow_inet_aton_hex), [allow_inet_aton_octal](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr/addrstrparam#IPv4AddressStringParamsBuilder.Allow_inet_aton_octal), or [allowSingleSegment](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr/addrstrparam#IPAddressStringParamsBuilder.AllowSingleSegment).  
 
 The allowSingleSegment parameter also applies to IPv6, for which 32 hex characters can be parsed an an IPv6 address.
 ```go
