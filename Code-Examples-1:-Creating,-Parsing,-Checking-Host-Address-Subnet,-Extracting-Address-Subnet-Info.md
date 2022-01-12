@@ -171,7 +171,7 @@ The code above works the same way for IPv6 address strings with prefix lengths.
 ## Check if String is an IP Address or Host Name
 
 This code will not trigger a DNS lookup.
-```java
+```go
 check("1.2.3.4")
 check("1.2.a.4")
 check("::1")
