@@ -13,7 +13,7 @@ But there are other options and other considerations.
 
 ### *Containment within a CIDR prefix block*
 
-The most typical scenario is checking for containment within a CIDR prefix block like 10.10.20.0/30.  The address 10.10.20.0/30 is parsed as a CIDR prefix block subnet because [the host, the last two bits, are zero](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).  Because such addresses are parsed directly to CIDR block subnets, `IPAddressString` can be used to immediately check for containment, which is a bit quicker and avoids `IPAddress` instance creation.
+The most typical scenario is checking for containment within a CIDR prefix block like 10.10.20.0/30.  The address 10.10.20.0/30 is parsed as a CIDR prefix block subnet because [the host, the last two bits, are zero](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).  Because such addresses are parsed directly to CIDR block subnets, `IPAddressString` can be used to immediately check for containment, which is a bit quicker and avoids `IPAddress` instance creation.
 ```java
 contains("10.10.20.0/30", "10.10.20.3")
 contains("10.10.20.0/30", "10.10.20.5")
@@ -46,7 +46,7 @@ Output:
   
 ### *Containment within the enclosing CIDR prefix block*
 
-Suppose you had the address 10.10.20.1/30 instead.  This is not parsed as a subnet, [because the host, the last two bits, are not zero](https://github.com/seancfoley/IPAddress/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).  This is parsed as the individual address 10.10.20.1.
+Suppose you had the address 10.10.20.1/30 instead.  This is not parsed as a subnet, [because the host, the last two bits, are not zero](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).  This is parsed as the individual address 10.10.20.1.
 
 If you wish to check the associated prefix block (the block of addresses sharing the same prefix) for containment of another subnet or address, you must get the associated prefix block, and then check that block for containment.  Use [`toPrefixBlock()` to convert any address or subnet to the associated prefix block subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#to-get-just-the-prefix-block-subnet) first.  Of course, this also works for subnets that are already CIDR prefix blocks.  If you want to get an exact look at the network and host bits, use `ToBinaryString()`.
 ```go
