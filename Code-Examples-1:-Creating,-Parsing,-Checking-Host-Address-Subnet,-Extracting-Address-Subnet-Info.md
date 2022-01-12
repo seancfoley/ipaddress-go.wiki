@@ -10,7 +10,7 @@
 &#8203;
 ## Parse IP Address or Subnet String
 
-Parses representations of IPv6 and IPv4 addresses and subnets.  For a list of supported formats, see [javadoc for IPAddressString](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/IPAddressString.html) or the [docs](https://seancfoley.github.io/IPAddress/ipaddress.html#supported-ip-address-parsing-formats) and [docs examples](https://seancfoley.github.io/IPAddress/ipaddress.html#parse-string-representation-of-ip-address-or-host-name)
+Parses representations of IPv6 and IPv4 addresses and subnets.  For a list of supported formats, see [godoc for IPAddressString](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#IPAddressString) or the [docs](https://seancfoley.github.io/IPAddress/ipaddress.html#supported-ip-address-parsing-formats) and [docs examples](https://seancfoley.github.io/IPAddress/ipaddress.html#parse-string-representation-of-ip-address-or-host-name)
 
 ### *Go*
 Starting with address or subnet strings, use errors to handle invalid formats:
