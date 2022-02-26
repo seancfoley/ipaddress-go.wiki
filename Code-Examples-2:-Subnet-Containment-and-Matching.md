@@ -537,10 +537,10 @@ Another way is to use an address trie.
 Create an address trie and add the addresses to it.
 ```go
 addressTrie := ipaddr.IPv6AddressTrie{}
-	for _, addr := range addresses {
-		addressTrie.Add(addr)
-	}
-	fmt.Printf("\nThere are %d unique addresses in the trie:\n%v\n", addressTrie.Size(), addressTrie)	
+for _, addr := range addresses {
+	addressTrie.Add(addr)
+}
+fmt.Printf("\nThere are %d unique addresses in the trie:\n%v\n", addressTrie.Size(), addressTrie)	
 ```
 Output:
 ```
