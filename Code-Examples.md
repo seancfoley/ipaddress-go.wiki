@@ -21,6 +21,7 @@ Subnet or Range Containment and Matching
 * [Longest Prefix Match](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#longest-prefix-match)
 * [Select Addresses and Subnets within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-addresses-and-subnets-within-arbitrary-address-range)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
+* [Use Addresses as Keys for Go built-in maps](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching##use-addresses-as-keys-for-go-built-in-maps)
 
 Subnetting and Other Subnet Operations
 
