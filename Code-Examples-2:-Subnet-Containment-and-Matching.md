@@ -742,7 +742,7 @@ department A3, building A, region R1
 ```
 
 &#8203;
-##Use Addresses as Keys for Go built-in maps
+## Use Addresses as Keys for Go built-in maps
 
 All of the address types (IPv4Address, IPv6Address, IPAddress, Address, MACAddress) and sequential range types (IPv4AddressSeqRange, IPv6AddressSeqRange, IPAddressSeqRange) can be compared with the Compare or Equal methods as well as various provided instances of AddressComparator.  The addresses that are single-valued or CIDR prefix block subnets can also be compared using TrieCompare.  All of these comparisons are not based on type, they are based on address and subnet values, so you can compare the same address using any one of several different types (for example the same IPv6 address using the IPv6Address, IPAddress, the Address type) and comparisons will provide the same result.
 ```go
