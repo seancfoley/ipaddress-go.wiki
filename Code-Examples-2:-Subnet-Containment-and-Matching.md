@@ -19,7 +19,7 @@ But there are other options and other considerations.
 ### *Containment within a CIDR prefix block*
 
 The most typical scenario is checking for containment within a CIDR prefix block like 10.10.20.0/30.  The address 10.10.20.0/30 is parsed as a CIDR prefix block subnet because [the host, the last two bits, are zero](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Checking-Host-Address-Subnet,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).  Because such addresses are parsed directly to CIDR block subnets, `IPAddressString` can be used to immediately check for containment, which is a bit quicker and avoids `IPAddress` instance creation.
-```java
+```go
 contains("10.10.20.0/30", "10.10.20.3")
 contains("10.10.20.0/30", "10.10.20.5")
 contains("10.10.20.0/30", "10.10.20.0/31")
@@ -225,6 +225,8 @@ For address 188.18.253.203 containing block is 188.18.253.0/24
 
 &#8203;
 ## Select Addresses Contained by a CIDR Prefix Block Subnet
+Using the addresses from the previous example, we construct a trie from those addresses:
+```go
 addressTrie := ipaddr.NewIPv4AddressTrie()
 for _, addr := range addresses {
 	addressTrie.Add(addr)
@@ -634,7 +636,7 @@ The compact trie view is:
 ## Look up Associated IP Address Data by Containing Subnet or Matching Address
 Suppose we had a number of regional buildings, departments, and employees in an organization.
 The subnets are allocated according to these subdivisions, as shown.
-```java	
+```go
 var mappings = map[string]string{
 	"region R1": "1.0.0.0/8",
 
