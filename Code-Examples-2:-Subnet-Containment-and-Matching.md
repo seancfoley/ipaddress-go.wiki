@@ -1,6 +1,11 @@
 * [Check if Subnet Contains Address or Subnet](#check-if-subnet-contains-address-or-subnet)
 * [Check if Address or Subnet Falls within Arbitrary Address Range](#check-if-address-or-subnet-falls-within-arbitrary-address-range)
-
+* [Select CIDR Prefix Block Subnets Containing an Address](#select-cidr-prefix-block-subnets-containing-an-address)
+* [Select Addresses Contained by a CIDR Prefix Block Subnet](#select-addresses-contained-by-a-cidr-prefix-block-subnet)
+* [Get Prefix Blocks Common to List of Addresses](#get-prefix-blocks-common-to-list-of-addresses)
+* [Longest Prefix Match](#longest-prefix-match)
+* [Select Addresses and Subnets within Arbitrary Address Range](#select-addresses-and-subnets-within-arbitrary-address-range)
+* [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 
 &#8203;
 ## Check if Subnet contains Address or Subnet
@@ -122,3 +127,613 @@ Output:
     2001:db8:85a3::8a00:ff:ffff -> 2001:db8:85a3::8a2e:370:7334 contains 2001:db8:85a3::8a03:a:b true
     192.200.0.0 -> 192.255.0.0 contains 191.200.3.0 false
     2001:db8:85a3::8a00:ff:ffff -> 2001:db8:85a3::8a2e:370:7334 contains 2002:db8:85a3::8a03:a:b false
+
+&#8203;
+## Select CIDR Prefix Block Subnets Containing an Address
+Suppose we had some CIDR prefix blocks, and we wanted to know which ones contained a specific address.  The [address trie data structure](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/format/util/AddressTrie.html) allows for containment or equality checks with many prefix block subnets or addresses at once in constant time.
+
+Starting with an array of address strings, we convert to a list of address objects.
+```go
+var addrStrs = []string{
+	"62.109.3.240", "91.87.64.89", "209.97.191.87", "195.231.4.132",
+	"212.253.90.111", "192.250.200.250", "26.154.36.255", "82.200.127.52",
+	"103.192.63.244", "212.253.90.11", "109.197.13.33", "141.101.231.203",
+	"212.74.202.30", "88.250.248.235", "188.18.253.203", "122.114.118.63",
+	"186.169.171.32", "46.56.236.163", "195.231.4.217", "109.197.13.33",
+	"109.197.13.149", "212.253.90.11", "194.59.250.237", "37.99.32.144",
+	"185.148.82.122", "141.101.231.182", "37.99.32.76", "62.192.232.40",
+	"62.109.11.226"}
+addresses := make([]*ipaddr.IPv4Address, 0, len(addrStrs))
+for _, str := range addrStrs {
+	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
+}
+```
+For this example, the CIDR prefix blocks will be /24 block of every address.  We construct a trie, adding those blocks to it:
+```go
+prefixBlockLen := 24
+blocksTrie := ipaddr.NewIPv4AddressTrie()
+for _, addr := range addresses {
+	blocksTrie.Add(addr.ToPrefixBlockLen(prefixBlockLen))
+}
+fmt.Printf("From the list of %v addresses,\n"+
+	"there are %d unique address blocks of prefix length %d\n%v\n",
+	len(addrStrs), blocksTrie.Size(), prefixBlockLen, blocksTrie)
+```
+Output:
+```
+From the list of 29 addresses,
+there are 22 unique address blocks of prefix length 24
+
+○ 0.0.0.0/0 (22)
+├─○ 0.0.0.0/1 (12)
+│ ├─○ 0.0.0.0/2 (6)
+│ │ ├─● 26.154.36.0/24 (1)
+│ │ └─○ 32.0.0.0/3 (5)
+│ │   ├─○ 32.0.0.0/4 (2)
+│ │   │ ├─● 37.99.32.0/24 (1)
+│ │   │ └─● 46.56.236.0/24 (1)
+│ │   └─○ 62.0.0.0/8 (3)
+│ │     ├─○ 62.109.0.0/20 (2)
+│ │     │ ├─● 62.109.3.0/24 (1)
+│ │     │ └─● 62.109.11.0/24 (1)
+│ │     └─● 62.192.232.0/24 (1)
+│ └─○ 64.0.0.0/2 (6)
+│   ├─○ 80.0.0.0/4 (3)
+│   │ ├─● 82.200.127.0/24 (1)
+│   │ └─○ 88.0.0.0/6 (2)
+│   │   ├─● 88.250.248.0/24 (1)
+│   │   └─● 91.87.64.0/24 (1)
+│   └─○ 96.0.0.0/3 (3)
+│     ├─○ 96.0.0.0/4 (2)
+│     │ ├─● 103.192.63.0/24 (1)
+│     │ └─● 109.197.13.0/24 (1)
+│     └─● 122.114.118.0/24 (1)
+└─○ 128.0.0.0/1 (10)
+  ├─○ 128.0.0.0/2 (4)
+  │ ├─● 141.101.231.0/24 (1)
+  │ └─○ 184.0.0.0/5 (3)
+  │   ├─○ 184.0.0.0/6 (2)
+  │   │ ├─● 185.148.82.0/24 (1)
+  │   │ └─● 186.169.171.0/24 (1)
+  │   └─● 188.18.253.0/24 (1)
+  └─○ 192.0.0.0/3 (6)
+    ├─○ 192.0.0.0/6 (3)
+    │ ├─● 192.250.200.0/24 (1)
+    │ └─○ 194.0.0.0/7 (2)
+    │   ├─● 194.59.250.0/24 (1)
+    │   └─● 195.231.4.0/24 (1)
+    └─○ 208.0.0.0/5 (3)
+      ├─● 209.97.191.0/24 (1)
+      └─○ 212.0.0.0/8 (2)
+        ├─● 212.74.202.0/24 (1)
+        └─● 212.253.90.0/24 (1)
+```
+With a single operation we determine whether a block contains address 188.18.253.203:
+```go
+toFindAddrStr := ipaddr.NewIPAddressString("188.18.253.203")
+toFindBlockFor := toFindAddrStr.GetAddress().ToIPv4()
+containingNode := blocksTrie.ElementsContaining(toFindBlockFor)
+if containingNode != nil {
+	fmt.Printf("For address %v containing block is %v\n",
+		toFindBlockFor, containingNode.GetKey())
+}
+```
+Output:
+```
+For address 188.18.253.203 containing block is 188.18.253.0/24
+```
+
+&#8203;
+## Select Addresses Contained by a CIDR Prefix Block Subnet
+addressTrie := ipaddr.NewIPv4AddressTrie()
+for _, addr := range addresses {
+	addressTrie.Add(addr)
+}
+fmt.Printf("There are %d unique addresses from the list of %d:%v\n",
+	addressTrie.Size(), len(addrStrs), addressTrie)
+```
+Output:
+```
+There are 27 unique addresses from the list of 29:
+○ 0.0.0.0/0 (27)
+├─○ 0.0.0.0/1 (14)
+│ ├─○ 0.0.0.0/2 (7)
+│ │ ├─● 26.154.36.255 (1)
+│ │ └─○ 32.0.0.0/3 (6)
+│ │   ├─○ 32.0.0.0/4 (3)
+│ │   │ ├─○ 37.99.32.0/24 (2)
+│ │   │ │ ├─● 37.99.32.76 (1)
+│ │   │ │ └─● 37.99.32.144 (1)
+│ │   │ └─● 46.56.236.163 (1)
+│ │   └─○ 62.0.0.0/8 (3)
+│ │     ├─○ 62.109.0.0/20 (2)
+│ │     │ ├─● 62.109.3.240 (1)
+│ │     │ └─● 62.109.11.226 (1)
+│ │     └─● 62.192.232.40 (1)
+│ └─○ 64.0.0.0/2 (7)
+│   ├─○ 80.0.0.0/4 (3)
+│   │ ├─● 82.200.127.52 (1)
+│   │ └─○ 88.0.0.0/6 (2)
+│   │   ├─● 88.250.248.235 (1)
+│   │   └─● 91.87.64.89 (1)
+│   └─○ 96.0.0.0/3 (4)
+│     ├─○ 96.0.0.0/4 (3)
+│     │ ├─● 103.192.63.244 (1)
+│     │ └─○ 109.197.13.0/24 (2)
+│     │   ├─● 109.197.13.33 (1)
+│     │   └─● 109.197.13.149 (1)
+│     └─● 122.114.118.63 (1)
+└─○ 128.0.0.0/1 (13)
+  ├─○ 128.0.0.0/2 (5)
+  │ ├─○ 141.101.231.128/25 (2)
+  │ │ ├─● 141.101.231.182 (1)
+  │ │ └─● 141.101.231.203 (1)
+  │ └─○ 184.0.0.0/5 (3)
+  │   ├─○ 184.0.0.0/6 (2)
+  │   │ ├─● 185.148.82.122 (1)
+  │   │ └─● 186.169.171.32 (1)
+  │   └─● 188.18.253.203 (1)
+  └─○ 192.0.0.0/3 (8)
+    ├─○ 192.0.0.0/6 (4)
+    │ ├─● 192.250.200.250 (1)
+    │ └─○ 194.0.0.0/7 (3)
+    │   ├─● 194.59.250.237 (1)
+    │   └─○ 195.231.4.128/25 (2)
+    │     ├─● 195.231.4.132 (1)
+    │     └─● 195.231.4.217 (1)
+    └─○ 208.0.0.0/5 (4)
+      ├─● 209.97.191.87 (1)
+      └─○ 212.0.0.0/8 (3)
+        ├─● 212.74.202.30 (1)
+        └─○ 212.253.90.0/25 (2)
+          ├─● 212.253.90.11 (1)
+          └─● 212.253.90.111 (1)
+```
+With a single operation we determine what addresses are contained in 62.109.0.0/16:
+```go
+toFindAddrsInStr := ipaddr.NewIPAddressString("62.109.0.0/16")
+toFindAddrsIn := toFindAddrsInStr.GetAddress().ToIPv4()
+containedNode := addressTrie.ElementsContainedBy(toFindAddrsIn)
+if containedNode != nil {
+	fmt.Printf("For block %v contained addresses are:\n%s\n",
+		toFindAddrsIn, containedNode.TreeString(true, true))
+}
+```
+Output:
+```
+For block 62.109.0.0/16 contained addresses are:
+
+○ 62.109.0.0/20 (2)
+├─● 62.109.3.240 (1)
+└─● 62.109.11.226 (1)
+```
+Trying the larger /8 block and printing the results in sorted order:
+```go
+largerBlock := toFindAddrsIn.AdjustPrefixLen(-8).ToPrefixBlock()
+containedNode = addressTrie.ElementsContainedBy(largerBlock)
+if containedNode != nil {
+	fmt.Printf("For block %v contained addresses are:\n%s\n",
+		largerBlock, containedNode.TreeString(true, true))
+	fmt.Println("In order they are:")
+	iterator := containedNode.Iterator()
+	for addr := iterator.Next(); addr != nil; addr = iterator.Next() {
+		fmt.Println(addr)
+	}
+}
+```
+Output:
+```
+For block 62.0.0.0/8 contained addresses are:
+
+○ 62.0.0.0/8 (3)
+├─○ 62.109.0.0/20 (2)
+│ ├─● 62.109.3.240 (1)
+│ └─● 62.109.11.226 (1)
+└─● 62.192.232.40 (1)
+
+In order they are:
+62.109.3.240
+62.109.11.226
+62.192.232.40
+```
+
+&#8203;
+&#8203;
+## Get Prefix Blocks Common to List of Addresses
+This is precisely how the address trie works, it organizes by common prefix.
+Using the address trie from the previous example, we iterate by block size to go from largest blocks (smallest prefix) to smallest blocks, and then skip the addresses.
+```go
+fmt.Println("\nThe common prefixes, in order from largest block size to smallest:")
+nodeIterator := addressTrie.BlockSizeAllNodeIterator(true)
+for nodeIterator.HasNext() {
+	next := nodeIterator.Next()
+	nextAddr := next.GetKey()
+	if nextAddr.IsPrefixed() {
+		fmt.Println(nextAddr)
+	} else {
+		break
+	}
+}
+```
+Output:
+```
+The common prefixes, in order from largest block size to smallest:
+0.0.0.0/0
+0.0.0.0/1
+128.0.0.0/1
+0.0.0.0/2
+64.0.0.0/2
+128.0.0.0/2
+32.0.0.0/3
+96.0.0.0/3
+192.0.0.0/3
+32.0.0.0/4
+80.0.0.0/4
+96.0.0.0/4
+184.0.0.0/5
+208.0.0.0/5
+88.0.0.0/6
+184.0.0.0/6
+192.0.0.0/6
+194.0.0.0/7
+62.0.0.0/8
+212.0.0.0/8
+62.109.0.0/20
+37.99.32.0/24
+109.197.13.0/24
+141.101.231.128/25
+195.231.4.128/25
+212.253.90.0/25
+```
+
+&#8203;
+## Longest Prefix Match
+We find the subnet with the longest matching prefix, which is the the smallest subnet containing an address.  First we construct a trie from the list of subnets to be matched against:
+```go
+trie := ipaddr.NewIPv4AddressTrie()
+trie.GetRoot().SetAdded() // makes 0.0.0.0/0 an added node
+add(trie, "127.0.0.1")
+add(trie, "10.0.2.15")
+add(trie, "8.9.8.12/31")
+add(trie, "8.9.8.12/30")
+add(trie, "8.9.8.9")
+add(trie, "8.9.8.10")
+add(trie, "8.9.8.8/29")
+add(trie, "8.9.8.0/29")
+add(trie, "8.9.8.0/24")
+
+fmt.Println(trie)
+```
+Here is the trie:
+```
+● 0.0.0.0/0 (10)
+└─○ 0.0.0.0/1 (9)
+  ├─○ 8.0.0.0/6 (8)
+  │ ├─● 8.9.8.0/24 (7)
+  │ │ └─○ 8.9.8.0/28 (6)
+  │ │   ├─● 8.9.8.0/29 (1)
+  │ │   └─● 8.9.8.8/29 (5)
+  │ │     ├─○ 8.9.8.8/30 (2)
+  │ │     │ ├─● 8.9.8.9 (1)
+  │ │     │ └─● 8.9.8.10 (1)
+  │ │     └─● 8.9.8.12/30 (2)
+  │ │       └─● 8.9.8.12/31 (1)
+  │ └─● 10.0.2.15 (1)
+  └─● 127.0.0.1 (1)
+```
+We can use the longestPrefixMatch method to get the desired matching element.
+We can also use the elementsContaining method to get a list of all containing subnets (all matching prefixes, not just the longest).
+```go
+longPrefMatch(trie, "8.9.8.10")
+longPrefMatch(trie, "8.9.8.11")
+longPrefMatch(trie, "8.9.8.12")
+longPrefMatch(trie, "8.9.8.13")
+longPrefMatch(trie, "8.9.8.14")
+
+func longPrefMatch(trie *ipaddr.IPv4AddressTrie, addrStr string) {
+	addr := ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4()
+	result := trie.LongestPrefixMatch(addr)
+	fmt.Println("Longest prefix match for " + addr.String() + " is " + result.String())
+
+	node := trie.ElementsContaining(addr)
+	listTrie := node.AsNewTrie()
+	fmt.Println("All matching prefixes: " + listTrie.String())
+}
+```
+Output:
+```
+Longest prefix match for 8.9.8.10 is 8.9.8.10
+All matching prefixes: 
+● 0.0.0.0/0 (4)
+└─● 8.9.8.0/24 (3)
+  └─● 8.9.8.8/29 (2)
+    └─● 8.9.8.10 (1)
+
+Longest prefix match for 8.9.8.11 is 8.9.8.8/29
+All matching prefixes: 
+● 0.0.0.0/0 (3)
+└─● 8.9.8.0/24 (2)
+  └─● 8.9.8.8/29 (1)
+
+Longest prefix match for 8.9.8.12 is 8.9.8.12/31
+All matching prefixes: 
+● 0.0.0.0/0 (5)
+└─● 8.9.8.0/24 (4)
+  └─● 8.9.8.8/29 (3)
+    └─● 8.9.8.12/30 (2)
+      └─● 8.9.8.12/31 (1)
+
+Longest prefix match for 8.9.8.13 is 8.9.8.12/31
+All matching prefixes: 
+● 0.0.0.0/0 (5)
+└─● 8.9.8.0/24 (4)
+  └─● 8.9.8.8/29 (3)
+    └─● 8.9.8.12/30 (2)
+      └─● 8.9.8.12/31 (1)
+
+Longest prefix match for 8.9.8.14 is 8.9.8.12/30
+All matching prefixes: 
+● 0.0.0.0/0 (4)
+└─● 8.9.8.0/24 (3)
+  └─● 8.9.8.8/29 (2)
+    └─● 8.9.8.12/30 (1)
+```
+
+&#8203;
+## Select Addresses and Subnets within Arbitrary Address Range
+Starting with a list of address strings, we convert to addresses.  They will be the addresses used for the example.
+```go
+var ipv6AddrStrs = []string{
+	"2001:4860:4860::8888", "2001:4860:4860::8844", "2620:fe::fe",
+	"2620:fe::9", "2620:119:35::35", "2620:119:53::53",
+	"2606:4700:4700::1111", "2606:4700:4700::1001", "2a0d:2a00:1::2",
+	"2a0d:2a00:2::2", "2620:74:1b::1:1", "2620:74:1c::2:2",
+	"2001:4800:780e:510:a8cf:392e:ff04:8982",
+	"2001:4801:7825:103:be76:4eff:fe10:2e49",
+	"2a00:5a60::ad1:0ff", "2a00:5a60::ad2:0ff",
+}
+addresses := make([]*ipaddr.IPv6Address, 0, len(ipv6AddrStrs))
+for _, str := range ipv6AddrStrs {
+	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
+}
+```
+The arbitrary address range we choose for the example is 2610:: to 2a08::, so we will now show how to find the addresses within that range
+```go
+low := ipaddr.NewIPAddressString("2610::").GetAddress().ToIPv6()
+high := ipaddr.NewIPAddressString("2a08::").GetAddress().ToIPv6()
+```
+The simplest way is to simply sort in place in the slice
+```go
+sort.Slice(addresses, func(i, j int) bool {
+	return addresses[i].Compare(addresses[j]) < 0
+})
+fmt.Println("The addresses are:")
+for i, addr := range addresses {
+	if addr.Compare(low) >= 0 {
+		for _, addr := range addresses[i:] {
+			if addr.Compare(high) <= 0 {
+				fmt.Println(addr)
+			}
+		}
+		break
+	}
+}
+```
+Output:
+```
+The addresses are:
+2620:74:1b::1:1
+2620:74:1c::2:2
+2620:fe::9
+2620:fe::fe
+2620:119:35::35
+2620:119:53::53
+2a00:5a60::ad1:ff
+2a00:5a60::ad2:ff
+```
+Another way is to use an address trie.
+Create an address trie and add the addresses to it.
+```go
+addressTrie := ipaddr.IPv6AddressTrie{}
+	for _, addr := range addresses {
+		addressTrie.Add(addr)
+	}
+	fmt.Printf("\nThere are %d unique addresses in the trie:\n%v\n", addressTrie.Size(), addressTrie)	
+```
+Output:
+```
+There are 16 unique addresses in the trie:
+
+○ ::/0 (16)
+└─○ 2000::/4 (16)
+  ├─○ 2000::/5 (12)
+  │ ├─○ 2001:4800::/25 (4)
+  │ │ ├─○ 2001:4800::/31 (2)
+  │ │ │ ├─● 2001:4800:780e:510:a8cf:392e:ff04:8982 (1)
+  │ │ │ └─● 2001:4801:7825:103:be76:4eff:fe10:2e49 (1)
+  │ │ └─○ 2001:4860:4860::8800/120 (2)
+  │ │   ├─● 2001:4860:4860::8844 (1)
+  │ │   └─● 2001:4860:4860::8888 (1)
+  │ └─○ 2600::/10 (8)
+  │   ├─○ 2606:4700:4700::1000/119 (2)
+  │   │ ├─● 2606:4700:4700::1001 (1)
+  │   │ └─● 2606:4700:4700::1111 (1)
+  │   └─○ 2620::/23 (6)
+  │     ├─○ 2620::/24 (4)
+  │     │ ├─○ 2620:74:18::/45 (2)
+  │     │ │ ├─● 2620:74:1b::1:1 (1)
+  │     │ │ └─● 2620:74:1c::2:2 (1)
+  │     │ └─○ 2620:fe::/120 (2)
+  │     │   ├─● 2620:fe::9 (1)
+  │     │   └─● 2620:fe::fe (1)
+  │     └─○ 2620:119::/41 (2)
+  │       ├─● 2620:119:35::35 (1)
+  │       └─● 2620:119:53::53 (1)
+  └─○ 2a00::/12 (4)
+    ├─○ 2a00:5a60::ad0:0/110 (2)
+    │ ├─● 2a00:5a60::ad1:ff (1)
+    │ └─● 2a00:5a60::ad2:ff (1)
+    └─○ 2a0d:2a00::/46 (2)
+      ├─● 2a0d:2a00:1::2 (1)
+      └─● 2a0d:2a00:2::2 (1)
+```
+We find the lowest and highest in the range using the trie,
+then iterate through the whole trie, looking for the lowest and then highest.
+We create a new trie from them and the addresses in-between.
+```go
+lowestNode := addressTrie.CeilingAddedNode(low)
+if lowestNode != nil {
+	highestNode := addressTrie.FloorAddedNode(high)
+	iterator := addressTrie.NodeIterator(true)
+	reducedTrie := ipaddr.IPv6AddressTrie{}
+	next := iterator.Next()
+	for ; next != lowestNode; next = iterator.Next() {
+	}
+	for ; next != highestNode; next = iterator.Next() {
+		reducedTrie.Add(next.GetKey())
+	}
+	reducedTrie.Add(next.GetKey())
+
+	fmt.Println("\nThe trimmed trie is:", reducedTrie)
+	fmt.Println("The compact trie view is:", reducedTrie.AddedNodesTreeString())
+}
+```
+Output:
+```
+The trimmed trie is: 
+○ ::/0 (8)
+└─○ 2000::/4 (8)
+  ├─○ 2620::/23 (6)
+  │ ├─○ 2620::/24 (4)
+  │ │ ├─○ 2620:74:18::/45 (2)
+  │ │ │ ├─● 2620:74:1b::1:1 (1)
+  │ │ │ └─● 2620:74:1c::2:2 (1)
+  │ │ └─○ 2620:fe::/120 (2)
+  │ │   ├─● 2620:fe::9 (1)
+  │ │   └─● 2620:fe::fe (1)
+  │ └─○ 2620:119::/41 (2)
+  │   ├─● 2620:119:35::35 (1)
+  │   └─● 2620:119:53::53 (1)
+  └─○ 2a00:5a60::ad0:0/110 (2)
+    ├─● 2a00:5a60::ad1:ff (1)
+    └─● 2a00:5a60::ad2:ff (1)
+
+The compact trie view is: 
+○ ::/0
+├─● 2620:74:1b::1:1
+├─● 2620:74:1c::2:2
+├─● 2620:fe::9
+├─● 2620:fe::fe
+├─● 2620:119:35::35
+├─● 2620:119:53::53
+├─● 2a00:5a60::ad1:ff
+└─● 2a00:5a60::ad2:ff
+```
+
+&#8203;
+## Look up Associated IP Address Data by Containing Subnet or Matching Address
+Suppose we had a number of regional buildings, departments, and employees in an organization.
+The subnets are allocated according to these subdivisions, as shown.
+```java	
+var mappings = map[string]string{
+	"region R1": "1.0.0.0/8",
+
+	"building A": "1.1.0.0/16",
+	"building B": "1.2.0.0/16",
+	"building C": "1.3.0.0/16",
+
+	"department A1": "1.1.1.0/24",
+	"department A2": "1.1.2.0/24",
+	"department A3": "1.1.3.0/24",
+
+	"employee 1": "1.1.1.1", // department A1
+
+	"employee 2": "1.1.2.1", // department A2
+	"employee 3": "1.1.2.2",
+	"employee 4": "1.1.2.3",
+
+	"employee 5": "1.1.3.1", // department A3
+	"employee 6": "1.1.3.2",
+}
+```
+We start with a trie of the associated subnets.
+```go
+trie := ipaddr.NewIPv4AddressAssociativeTrie()
+for key, addr := range mappings {
+	addToTrie(trie, key, addr)
+}
+fmt.Println("The trie is:")
+fmt.Println(trie)
+
+func addToTrie(trie *ipaddr.IPv4AddressAssociativeTrie, entry, addr string) {
+	trie.Put(getAddr(addr), Info{entry})
+}
+
+func getAddr(addrStr string) *ipaddr.IPv4Address {
+	return ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4()
+}
+
+type Info struct {
+	str string
+}
+
+func (i Info) String() string {
+	return i.str
+}
+```
+Output:
+```
+The trie is:
+
+○ 0.0.0.0/0 (13)
+└─● 1.0.0.0/8 = region R1 (13)
+  └─○ 1.0.0.0/14 (12)
+    ├─● 1.1.0.0/16 = building A (10)
+    │ └─○ 1.1.0.0/22 (9)
+    │   ├─● 1.1.1.0/24 = department A1 (2)
+    │   │ └─● 1.1.1.1 = employee 1 (1)
+    │   └─○ 1.1.2.0/23 (7)
+    │     ├─● 1.1.2.0/24 = department A2 (4)
+    │     │ └─○ 1.1.2.0/30 (3)
+    │     │   ├─● 1.1.2.1 = employee 2 (1)
+    │     │   └─○ 1.1.2.2/31 (2)
+    │     │     ├─● 1.1.2.2 = employee 3 (1)
+    │     │     └─● 1.1.2.3 = employee 4 (1)
+    │     └─● 1.1.3.0/24 = department A3 (3)
+    │       └─○ 1.1.3.0/30 (2)
+    │         ├─● 1.1.3.1 = employee 5 (1)
+    │         └─● 1.1.3.2 = employee 6 (1)
+    └─○ 1.2.0.0/15 (2)
+      ├─● 1.2.0.0/16 = building B (1)
+      └─● 1.3.0.0/16 = building C (1)
+```
+Given an address in the network, whether an employee or from some other origin, we can use the trie to identify the details for that address.
+```go
+printDetails(trie, "1.1.2.2") // known employee
+fmt.Println()
+printDetails(trie, "1.1.3.11") // unknown IP
+
+func printDetails(trie *ipaddr.IPv4AddressAssociativeTrie, addrStr string) {
+	addr := getAddr(addrStr)
+	subnetNode := trie.LongestPrefixMatchNode(addr)
+	info := subnetNode.GetValue().(Info)
+	fmt.Printf("details for %v:\n%s", addr, info.str)
+	subnetNode = subnetNode.GetParent()
+	for subnetNode != nil {
+		if subnetNode.IsAdded() {
+			info = subnetNode.GetValue().(Info)
+			fmt.Print(", " + info.str)
+		}
+		subnetNode = subnetNode.GetParent()
+	}
+	fmt.Println()
+}
+```
+Output:
+```
+details for 1.1.2.2:
+employee 3, department A2, building A, region R1
+
+details for 1.1.3.11:
+department A3, building A, region R1
+```
