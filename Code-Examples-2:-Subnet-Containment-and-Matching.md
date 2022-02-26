@@ -6,6 +6,7 @@
 * [Longest Prefix Match](#longest-prefix-match)
 * [Select Addresses and Subnets within Arbitrary Address Range](#select-addresses-and-subnets-within-arbitrary-address-range)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
+* [Use Addresses as Keys for Go built-in maps](#use-addresses-as-keys-for-go-built-in-maps)
 
 &#8203;
 ## Check if Subnet contains Address or Subnet
@@ -739,3 +740,38 @@ employee 3, department A2, building A, region R1
 details for 1.1.3.11:
 department A3, building A, region R1
 ```
+
+&#8203;
+##
+Use Addresses as Keys for Go built-in maps
+
+All of the address types (IPv4Address, IPv6Address, IPAddress, Address, MACAddress) and sequential range types (IPv4AddressSeqRange, IPv6AddressSeqRange, IPAddressSeqRange) can be compared with the Compare or Equal methods as well as various provided instances of AddressComparator.  The addresses that are single-valued or CIDR prefix block subnets can also be compared using TrieCompare.  All of these comparisons are not based on type, they are based on address and subnet values, so you can compare the same address using any one of several different types (for example the same IPv6 address using the IPv6Address, IPAddress, the Address type) and comparisons will provide the same result.
+```go
+```
+
+However, these types are [not comparable with go operators](https://go.dev/ref/spec#Comparison_operators).  In fact, Go's standard SDK types net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, they are also not comparable with go operators.  This means none of these types can be used as keys for Go's built-in map type.
+
+However, all of the address types and sequential range types in this library can be converted to corresponding types that are comparable with go operators, using the ToKey method.
+
+Starting with a list of IPv4 address strings, we convert to addresses.
+```go
+
+```
+We convert to the corresponding key types to populate a map.
+```go
+
+```
+IPAddress standard comparison methods can compare different address types with each other (by way of interfaces), the results based on the underlying address values.
+
+However, with map keys, you must use only the correct key type in order to compare addresses of different address types (eg MAC and IP) or versions (eg IPv4 and IPv6).
+
+Starting with a list of IPv6 address strings, we convert to addresses.
+```go
+
+```
+Any address in the library can be converted to an address of type Address, and that type provides map keys, so that is the type to use for a map using any address as keys. 
+
+Here we convert all IPv4 and IPv6 addresses to the Address type, in order to populate a larger version-agnostic map.
+```go
+```
+
