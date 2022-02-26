@@ -500,12 +500,12 @@ for _, str := range ipv6AddrStrs {
 	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
 }
 ```
-The arbitrary address range we choose for the example is 2610:: to 2a08::, so we will now show how to find the addresses within that range
+The arbitrary address range we choose for the example is 2610:: to 2a08::, so we will now show how to find the addresses within that range.
 ```go
 low := ipaddr.NewIPAddressString("2610::").GetAddress().ToIPv6()
 high := ipaddr.NewIPAddressString("2a08::").GetAddress().ToIPv6()
 ```
-The simplest way is to simply sort in place in the slice
+The simplest way is to simply sort in place in the slice:
 ```go
 sort.Slice(addresses, func(i, j int) bool {
 	return addresses[i].Compare(addresses[j]) < 0
@@ -534,8 +534,7 @@ The addresses are:
 2a00:5a60::ad1:ff
 2a00:5a60::ad2:ff
 ```
-Another way is to use an address trie.
-Create an address trie and add the addresses to it.
+Another way is to use an address trie.  Create an address trie and add the addresses to it.
 ```go
 addressTrie := ipaddr.IPv6AddressTrie{}
 for _, addr := range addresses {
@@ -582,7 +581,7 @@ There are 16 unique addresses in the trie:
 ```
 We find the lowest and highest in the range using the trie,
 then iterate through the whole trie, looking for the lowest and then highest.
-We create a new trie from them and the addresses in-between.
+To display the results, we create a new trie.
 ```go
 lowestNode := addressTrie.CeilingAddedNode(low)
 if lowestNode != nil {
