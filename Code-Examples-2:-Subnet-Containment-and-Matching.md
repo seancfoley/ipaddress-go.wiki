@@ -135,7 +135,7 @@ Suppose we had some CIDR prefix blocks, and we wanted to know which ones contain
 
 Starting with an array of address strings, we convert to a list of address objects.
 ```go
-var addrStrs = []string{
+var ipv4AddrStrs = []string{
 	"62.109.3.240", "91.87.64.89", "209.97.191.87", "195.231.4.132",
 	"212.253.90.111", "192.250.200.250", "26.154.36.255", "82.200.127.52",
 	"103.192.63.244", "212.253.90.11", "109.197.13.33", "141.101.231.203",
@@ -144,8 +144,8 @@ var addrStrs = []string{
 	"109.197.13.149", "212.253.90.11", "194.59.250.237", "37.99.32.144",
 	"185.148.82.122", "141.101.231.182", "37.99.32.76", "62.192.232.40",
 	"62.109.11.226"}
-addresses := make([]*ipaddr.IPv4Address, 0, len(addrStrs))
-for _, str := range addrStrs {
+addresses := make([]*ipaddr.IPv4Address, 0, len(ipv4AddrStrs))
+for _, str := range ipv4AddrStrs {
 	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
 }
 ```
@@ -158,7 +158,7 @@ for _, addr := range addresses {
 }
 fmt.Printf("From the list of %v addresses,\n"+
 	"there are %d unique address blocks of prefix length %d\n%v\n",
-	len(addrStrs), blocksTrie.Size(), prefixBlockLen, blocksTrie)
+	len(ipv4AddrStrs), blocksTrie.Size(), prefixBlockLen, blocksTrie)
 ```
 Output:
 ```
@@ -233,7 +233,7 @@ for _, addr := range addresses {
 	addressTrie.Add(addr)
 }
 fmt.Printf("There are %d unique addresses from the list of %d:%v\n",
-	addressTrie.Size(), len(addrStrs), addressTrie)
+	addressTrie.Size(), len(ipv4AddrStrs), addressTrie)
 ```
 Output:
 ```
