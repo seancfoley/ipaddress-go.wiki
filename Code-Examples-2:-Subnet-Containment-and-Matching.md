@@ -762,13 +762,10 @@ However, these types are [not comparable with go operators](https://go.dev/ref/s
 
 However, all of the address types and sequential range types in this library can be converted to corresponding types that are comparable with go operators, using the ToKey method.
 
-Starting with the list of IPv4 address strings from previous examples, we convert to addresses.
+We convert the IPv4 addresses to the corresponding IPv4 key type to populate a map.
 ```go
 ```
-We convert to the corresponding key types to populate a map.
-```go
-```
-IPAddress standard comparison methods can compare different address types with each other (by way of interfaces), the results based on the underlying address values.
+IPAddress standard comparison methods can compare different types with each other (by way of interfaces), the results based on the underlying address values.
 
 However, with map keys, you must use only the correct key type in order to compare addresses of different address types (eg MAC and IP) or versions (eg IPv4 and IPv6).
 
