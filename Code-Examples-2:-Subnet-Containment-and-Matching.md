@@ -867,7 +867,7 @@ set is: [2001:4860:4860::8888 2620:fe::fe 2620:fe::9 2606:4700:4700::1111 2a0d:2
 ## Use Addresses as Keys for Go built-in maps
 
 Previous examples showed that you can use tries for sets,
-and associative address tries for maps, with the keys being addresses or prefix blocks, using a bitwise comparison between CIDR prefix blocks and individual addresses.  The preceding example showed some additional comparisons available for address items in general.
+and associative address tries for maps, with the elements or keys being addresses or CIDR prefix blocks, using a bitwise comparison between any two prefix blocks or individual addresses.  The preceding example showed some additional comparisons available for address items in general.
 
 However, such address item types are [not comparable with Go language operators](https://go.dev/ref/spec#Comparison_operators).
 In fact, Go's [standard SDK types in the net package](https://golang.org/pkg/net) net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, are also not comparable with Go language operators.
