@@ -769,7 +769,7 @@ for i := 1; i < len(ipv4Addrs); i++ {
 }
 ```
 We create some CIDR prefix blocks from a few of those ranges:
-```
+```go
 var ipv6Blocks []*ipaddr.IPv6Address
 for _, rng := range ipv6Ranges[:(len(ipv6Ranges)+11)/10] {
 	ipv6Blocks = append(ipv6Blocks, rng.SpanWithPrefixBlocks()...)
@@ -788,7 +788,7 @@ Output:
 We have 29 IPv4 addresses, 16 IPv6 addresses, 28 IPv4 ranges, 8 IPv6 ranges, 25 IPv4 blocks, 6 IPv6 blocks.
 ```
 We add them all to the same slice:
-```
+```go
 ipItems := make([]ipaddr.AddressItem, 0, len(ipv6Addrs)+len(ipv4Addrs)+
 	len(ipv6Ranges)+len(ipv4Ranges)+len(ipv6Blocks)+len(ipv4Blocks))
 for _, addr := range ipv6Addrs {
@@ -866,37 +866,113 @@ set is: [2001:4860:4860::8888 2620:fe::fe 2620:fe::9 2606:4700:4700::1111 2a0d:2
 &#8203;
 ## Use Addresses as Keys for Go built-in maps
 
-Note: this example is in progress.
+Previous examples showed that you can use tries for sets,
+and associative address tries for maps, with the keys being addresses or prefix blocks, using a bitwise comparison between CIDR prefix blocks and individual addresses.  The preceding example showed some additional comparisons available for address items in general.
 
-All of the address types (IPv4Address, IPv6Address, IPAddress, Address, MACAddress) and sequential range types (IPv4AddressSeqRange, IPv6AddressSeqRange, IPAddressSeqRange) can be compared with the Compare or Equal methods as well as various provided instances of AddressComparator.  The addresses that are single-valued or CIDR prefix block subnets can also be compared using TrieCompare.  All of these comparisons are not based on type, they are based on address and subnet values, so you can compare the same address using any one of several different types (for example the same IPv6 address using the IPv6Address, IPAddress, the Address type) and comparisons will provide the same result.
+However, such address item types are [not comparable with Go language operators](https://go.dev/ref/spec#Comparison_operators).
+In fact, Go's [standard SDK types in the net package](https://golang.org/pkg/net) net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, are also not comparable with Go language operators.
+This means [none of these types can be used as keys for Go's built-in map type](https://go.dev/doc/effective_go#maps).
 
-Starting with the lists of IPv4 and IPv6 address strings from previous examples, we convert to addresses.
+Instead, you can use the key types associated with the addresses, subnets and ranges in this library.
+
+Here we show how to use keys to create maps (and thus sets).
+The built-in maps are hash maps, so here we create a hash set of them using their associated keys.  We create an IPv6Address set type as follows:
 ```go
-ipv4AddrStrs and ipv6AddrStrs
-sort a slice of addresses, perhaps also some ranges, then a slice of shared IPRange interface, show the resulting order the same
+type IPv6Set struct {
+	elements map[ipaddr.IPv6AddressKey]struct{}
+}
+
+func (set IPv6Set) Contains(addr *ipaddr.IPv6Address) (contains bool) {
+	_, contains = set.elements[*addr.ToKey()]
+	return
+}
+
+func (set IPv6Set) Add(addr *ipaddr.IPv6Address) {
+	set.elements[*addr.ToKey()] = struct{}{}
+}
+
+func (set IPv6Set) Elements() (elements []ipaddr.IPv6Address) {
+	elements = make([]ipaddr.IPv6Address, 0, len(set.elements))
+	for key, _ := range set.elements {
+		elements = append(elements, *key.ToAddress())
+	}
+	return
+}
+
+func (set IPv6Set) String() string {
+	return fmt.Sprint(set.Elements())
+}
 ```
-Regardless of type, comparisons are consistent
+Starting with the list of IPv6 addresses ipv6Addrs from the previous example, we create an example IPv6 address set.
 ```go
-sort a slice of addresses, perhaps also some ranges, then a slice of shared IPRange interface, show the resulting order the same
+ipv6Set := IPv6Set{make(map[ipaddr.IPv6AddressKey]struct{})}
+for _, addr := range ipv6Addrs {
+	ipv6Set.Add(addr)
+}
+fmt.Println("set is:", ipv6Set, "\n")
 ```
-
-However, these types are [not comparable with go operators](https://go.dev/ref/spec#Comparison_operators).  In fact, Go's standard SDK types net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, they are also not comparable with go operators.  This means none of these types can be used as keys for Go's built-in map type.
-
-However, all of the address types and sequential range types in this library can be converted to corresponding types that are comparable with go operators, using the ToKey method.
-
-We convert the IPv4 addresses to the corresponding IPv4 key type to populate a map.
+Output:
+```
+set is: [2001:4860:4860::8888 2620:fe::fe 2620:fe::9 2606:4700:4700::1111 2a0d:2a00:1::2 2a0d:2a00:2::2 2620:74:1b::1:1 2620:74:1c::2:2 2001:4801:7825:103:be76:4eff:fe10:2e49 2a00:5a60::ad2:ff 2001:4860:4860::8844 2620:119:35::35 2620:119:53::53 2606:4700:4700::1001 2001:4800:780e:510:a8cf:392e:ff04:8982 2a00:5a60::ad1:ff]
+```
+Trying it out:
 ```go
+ipv6Addr1 := ipaddr.NewIPAddressString("ffff::aaaa").GetAddress().ToIPv6()
+ipv6Addr2 := ipaddr.NewIPAddressString("2001:4801:7825:103:be76:4eff:fe10:2e49").GetAddress().ToIPv6()
+fmt.Println("set contains", ipv6Addr1, ipv6Set.Contains(ipv6Addr1))
+fmt.Println("set contains", ipv6Addr2, ipv6Set.Contains(ipv6Addr2))
 ```
-IPAddress standard comparison methods can compare different types with each other (by way of interfaces), the results based on the underlying address values.
-
-However, with map keys, you must use only the correct key type in order to compare addresses of different address types (eg MAC and IP) or versions (eg IPv4 and IPv6).
-
-Starting with the list of IPv6 address strings from previous examples, we convert to addresses.
+Output:
+```
+set contains ffff::aaaa false
+set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
+```
+Any address in the library can be converted to an address of the base type Address, and that type provides map keys, so that is the key type to use for a map supporting more than one address version or format.  We create an IP-version agnostic set type as follows:
 ```go
-```
-Any address in the library can be converted to an address of type Address, and that type provides map keys, so that is the type to use for a map using any address as keys. 
+type IPSet struct {
+	elements map[ipaddr.AddressKey]*ipaddr.IPAddress
+}
 
-Here we convert all IPv4 and IPv6 addresses to the Address type, in order to populate a larger version-agnostic map.
+func (set IPSet) Contains(addr *ipaddr.IPAddress) (contains bool) {
+	_, contains = set.elements[*addr.ToKey()]
+	return
+}
+
+func (set IPSet) Add(addr *ipaddr.IPAddress) {
+	set.elements[*addr.ToKey()] = addr
+}
+
+func (set IPSet) Elements() (elements []ipaddr.IPAddress) {
+	elements = make([]ipaddr.IPAddress, 0, len(set.elements))
+	for _, value := range set.elements {
+		elements = append(elements, *value)
+	}
+	return
+}
+
+func (set IPSet) String() string {
+	return fmt.Sprint(set.Elements())
+}
+```
+Here we convert all addresses and blocks from the ipAddrs slice in the previous example to the IPAddress type, in order to populate a larger version-agnostic set.
 ```go
+ipSet := IPSet{make(map[ipaddr.AddressKey]*ipaddr.IPAddress)}
+for _, addr := range ipAddrs {
+	ipSet.Add(addr.(ipaddr.IPAddressType).ToIP())
+}
+fmt.Println("set is:", ipSet, "\n")
 ```
-
+Output:
+```
+set is: [62.109.3.240/28 62.109.8.0/21 62.109.128.0/17 109.197.13.33 122.114.118.63 185.148.82.122 2606:4700:4700::1111 2a0d:2a00:2::2 62.192.232.40 91.84.0.0/15 91.86.0.0/16 91.87.0.0/18 195.231.4.132 2620:fe::fe 2a0d:2a00:1::2 64.0.0.0/4 91.64.0.0/12 103.192.63.244 141.101.231.182 62.109.64.0/18 63.0.0.0/8 82.200.127.52 88.250.248.235 188.18.253.203 62.109.3.240 62.109.4.0/22 91.0.0.0/10 2001:4800:780e:510:a8cf:392e:ff04:8982 2001:4860:4860::8888 2620:119:35::35 62.110.0.0/15 90.0.0.0/8 2001:4860:4860::8850/124 80.0.0.0/5 192.250.200.250 195.231.4.217 2620:74:1c::2:2 2620:119:53::53 37.99.32.144 62.112.0.0/12 141.101.231.203 2001:4860:4860::8844/126 2001:4860:4860::8888/128 2a00:5a60::ad1:ff 2a00:5a60::ad2:ff 91.80.0.0/14 91.87.64.88/31 62.109.16.0/20 91.87.64.0/26 91.87.64.64/28 212.74.202.30 2620:74:1b::1:1 37.99.32.76 62.109.11.226 186.169.171.32 2001:4860:4860::8848/125 91.87.64.80/29 91.87.64.89 109.197.13.149 212.253.90.11 2001:4860:4860::8860/123 26.154.36.255 46.56.236.163 212.253.90.111 2620:fe::9 62.109.32.0/19 62.128.0.0/9 88.0.0.0/7 194.59.250.237 209.97.191.87 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 2001:4860:4860::8880/125 2606:4700:4700::1001] 
+```
+Trying it out with the same two IPv6 addresses as before:
+```go
+fmt.Println("set contains", ipv6Addr1, ipSet.Contains(ipv6Addr1.ToIP()))
+fmt.Println("set contains", ipv6Addr2, ipSet.Contains(ipv6Addr2.ToIP()))
+```
+Output:
+```
+set contains ffff::aaaa false
+set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
+```
