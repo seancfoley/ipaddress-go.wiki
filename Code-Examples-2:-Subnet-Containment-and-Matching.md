@@ -6,6 +6,7 @@
 * [Longest Prefix Match](#longest-prefix-match)
 * [Select Addresses and Subnets within Arbitrary Address Range](#select-addresses-and-subnets-within-arbitrary-address-range)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
+* [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
 * [Use Addresses as Keys for Go built-in maps](#use-addresses-as-keys-for-go-built-in-maps)
 
 &#8203;
@@ -738,6 +739,128 @@ employee 3, department A2, building A, region R1
 
 details for 1.1.3.11:
 department A3, building A, region R1
+```
+
+&#8203;
+## Sort Addresses, Blocks and Ranges Collectively using Various Orderings
+
+In addition to showing options for sorting, this example and the next also shows how the address framework can be useful.
+
+Firstly, we create some addresses using address strings from previous examples:
+```go
+ipv6Addrs := make([]*ipaddr.IPv6Address, 0, len(ipv6AddrStrs))
+for _, str := range ipv6AddrStrs {
+	ipv6Addrs = append(ipv6Addrs, ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
+}
+ipv4Addrs := make([]*ipaddr.IPv4Address, 0, len(ipv4AddrStrs))
+for _, str := range ipv4AddrStrs {
+	ipv4Addrs = append(ipv4Addrs, ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
+}
+```
+We create some sequential ranges from those addresses:
+```go
+ipv6Ranges := make([]*ipaddr.IPv6AddressSeqRange, 0, len(ipv6Addrs)-1)
+for i := 1; i < len(ipv6Addrs); i += 2 {
+	ipv6Ranges = append(ipv6Ranges, ipv6Addrs[i-1].SpanWithRange(ipv6Addrs[i]))
+}
+ipv4Ranges := make([]*ipaddr.IPv4AddressSeqRange, 0, len(ipv4Addrs)-1)
+for i := 1; i < len(ipv4Addrs); i++ {
+	ipv4Ranges = append(ipv4Ranges, ipv4Addrs[i-1].SpanWithRange(ipv4Addrs[i]))
+}
+```
+We create some CIDR prefix blocks from a few of those ranges:
+```
+var ipv6Blocks []*ipaddr.IPv6Address
+for _, rng := range ipv6Ranges[:(len(ipv6Ranges)+11)/10] {
+	ipv6Blocks = append(ipv6Blocks, rng.SpanWithPrefixBlocks()...)
+}
+var ipv4Blocks []*ipaddr.IPv4Address
+for _, rng := range ipv4Ranges[:(len(ipv6Ranges)+11)/10] {
+	ipv4Blocks = append(ipv4Blocks, rng.SpanWithPrefixBlocks()...)
+}
+fmt.Printf("We have %d IPv4 addresses, %d IPv6 addresses, "+
+	"%d IPv4 ranges, %d IPv6 ranges, "+
+	"%d IPv4 blocks, %d IPv6 blocks.\n", len(ipv4Addrs), len(ipv6Addrs),
+	len(ipv4Ranges), len(ipv6Ranges), len(ipv4Blocks), len(ipv6Blocks))
+```
+Output:
+```
+We have 29 IPv4 addresses, 16 IPv6 addresses, 28 IPv4 ranges, 8 IPv6 ranges, 25 IPv4 blocks, 6 IPv6 blocks.
+```
+We add them all to the same slice:
+```
+ipItems := make([]ipaddr.AddressItem, 0, len(ipv6Addrs)+len(ipv4Addrs)+
+	len(ipv6Ranges)+len(ipv4Ranges)+len(ipv6Blocks)+len(ipv4Blocks))
+for _, addr := range ipv6Addrs {
+	ipItems = append(ipItems, addr)
+}
+for _, addr := range ipv4Addrs {
+	ipItems = append(ipItems, addr)
+}
+for _, rng := range ipv6Ranges {
+	ipItems = append(ipItems, rng)
+}
+for _, rng := range ipv4Ranges {
+	ipItems = append(ipItems, rng)
+}
+for _, block := range ipv6Blocks {
+	ipItems = append(ipItems, block)
+}
+for _, block := range ipv4Blocks {
+	ipItems = append(ipItems, block)
+}
+```
+We start with a comparison that goes by size first and values in descending order second, with addresses/blocks first and ranges second.
+We sort them all with the same comparison method, since the method can compare any address item with any other.
+```go
+sort.Slice(ipItems, func(i, j int) bool {
+	return ipItems[i].Compare(ipItems[j]) > 0
+})
+fmt.Println("The sorted IP addresses, ranges and blocks are:\n", ipItems)
+```
+Output:
+```
+The sorted IP addresses, ranges and blocks are:
+ [2001:4860:4860::8860/123 2001:4860:4860::8850/124 2001:4860:4860::8880/125 2001:4860:4860::8848/125 2001:4860:4860::8844/126 2a0d:2a00:2::2 2a0d:2a00:1::2 2a00:5a60::ad2:ff 2a00:5a60::ad1:ff 2620:119:53::53 2620:119:35::35 2620:fe::fe 2620:fe::9 2620:74:1c::2:2 2620:74:1b::1:1 2606:4700:4700::1111 2606:4700:4700::1001 2001:4860:4860::8888/128 2001:4860:4860::8888 2001:4860:4860::8844 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4800:780e:510:a8cf:392e:ff04:8982 64.0.0.0/4 80.0.0.0/5 88.0.0.0/7 90.0.0.0/8 63.0.0.0/8 62.128.0.0/9 91.0.0.0/10 91.64.0.0/12 62.112.0.0/12 91.80.0.0/14 91.84.0.0/15 62.110.0.0/15 91.86.0.0/16 62.109.128.0/17 91.87.0.0/18 62.109.64.0/18 62.109.32.0/19 62.109.16.0/20 62.109.8.0/21 62.109.4.0/22 91.87.64.0/26 91.87.64.64/28 62.109.3.240/28 91.87.64.80/29 91.87.64.88/31 212.253.90.111 212.253.90.11 212.253.90.11 212.74.202.30 209.97.191.87 195.231.4.217 195.231.4.132 194.59.250.237 192.250.200.250 188.18.253.203 186.169.171.32 185.148.82.122 141.101.231.203 141.101.231.182 122.114.118.63 109.197.13.149 109.197.13.33 109.197.13.33 103.192.63.244 91.87.64.89 88.250.248.235 82.200.127.52 62.192.232.40 62.109.11.226 62.109.3.240 46.56.236.163 37.99.32.144 37.99.32.76 26.154.36.255 2001:4800:780e:510:a8cf:392e:ff04:8982 -> 2001:4801:7825:103:be76:4eff:fe10:2e49 2620:119:35::35 -> 2620:119:53::53 2620:74:1b::1:1 -> 2620:74:1c::2:2 2a0d:2a00:1::2 -> 2a0d:2a00:2::2 2a00:5a60::ad1:ff -> 2a00:5a60::ad2:ff 2606:4700:4700::1001 -> 2606:4700:4700::1111 2620:fe::9 -> 2620:fe::fe 2001:4860:4860::8844 -> 2001:4860:4860::8888 26.154.36.255 -> 192.250.200.250 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 195.231.4.217 37.99.32.144 -> 185.148.82.122 46.56.236.163 -> 186.169.171.32 88.250.248.235 -> 212.74.202.30 91.87.64.89 -> 209.97.191.87 103.192.63.244 -> 212.253.90.11 37.99.32.76 -> 141.101.231.182 109.197.13.33 -> 212.253.90.11 109.197.13.149 -> 212.253.90.11 88.250.248.235 -> 188.18.253.203 109.197.13.33 -> 195.231.4.217 141.101.231.203 -> 212.74.202.30 122.114.118.63 -> 188.18.253.203 122.114.118.63 -> 186.169.171.32 26.154.36.255 -> 82.200.127.52 141.101.231.182 -> 185.148.82.122 109.197.13.33 -> 141.101.231.203 62.109.3.240 -> 91.87.64.89 37.99.32.76 -> 62.192.232.40 82.200.127.52 -> 103.192.63.244 192.250.200.250 -> 212.253.90.111 194.59.250.237 -> 212.253.90.11 195.231.4.132 -> 212.253.90.111 195.231.4.132 -> 209.97.191.87 62.109.11.226 -> 62.192.232.40 109.197.13.33 -> 109.197.13.149]
+```
+Now we use a comparison that goes by low values in descending order, then size second, addresses/blocks, ranges second.
+Once again we can sort them all with a single comparison method.
+```go
+sort.Slice(ipItems, func(i, j int) bool {
+	return ipaddr.LowValueComparator.Compare(ipItems[i], ipItems[j]) < 0
+})
+fmt.Println("The sorted IP addresses, ranges and blocks are:\n", ipItems)
+```
+Output:
+```
+The sorted IP addresses, ranges and blocks are:
+ [26.154.36.255 -> 82.200.127.52 26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 62.192.232.40 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 185.148.82.122 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 186.169.171.32 46.56.236.163 -> 195.231.4.217 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 82.200.127.52 -> 103.192.63.244 88.250.248.235 -> 188.18.253.203 88.250.248.235 -> 212.74.202.30 91.87.64.89 -> 209.97.191.87 103.192.63.244 -> 212.253.90.11 109.197.13.33 -> 109.197.13.149 109.197.13.33 -> 141.101.231.203 109.197.13.33 -> 195.231.4.217 109.197.13.33 -> 212.253.90.11 109.197.13.149 -> 212.253.90.11 122.114.118.63 -> 186.169.171.32 122.114.118.63 -> 188.18.253.203 141.101.231.182 -> 185.148.82.122 141.101.231.203 -> 212.74.202.30 192.250.200.250 -> 212.253.90.111 194.59.250.237 -> 212.253.90.11 195.231.4.132 -> 209.97.191.87 195.231.4.132 -> 212.253.90.111 2001:4800:780e:510:a8cf:392e:ff04:8982 -> 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 -> 2001:4860:4860::8888 2606:4700:4700::1001 -> 2606:4700:4700::1111 2620:74:1b::1:1 -> 2620:74:1c::2:2 2620:fe::9 -> 2620:fe::fe 2620:119:35::35 -> 2620:119:53::53 2a00:5a60::ad1:ff -> 2a00:5a60::ad2:ff 2a0d:2a00:1::2 -> 2a0d:2a00:2::2 26.154.36.255 37.99.32.76 37.99.32.144 46.56.236.163 62.109.3.240 62.109.3.240/28 62.109.4.0/22 62.109.8.0/21 62.109.11.226 62.109.16.0/20 62.109.32.0/19 62.109.64.0/18 62.109.128.0/17 62.110.0.0/15 62.112.0.0/12 62.128.0.0/9 62.192.232.40 63.0.0.0/8 64.0.0.0/4 80.0.0.0/5 82.200.127.52 88.0.0.0/7 88.250.248.235 90.0.0.0/8 91.0.0.0/10 91.64.0.0/12 91.80.0.0/14 91.84.0.0/15 91.86.0.0/16 91.87.0.0/18 91.87.64.0/26 91.87.64.64/28 91.87.64.80/29 91.87.64.88/31 91.87.64.89 103.192.63.244 109.197.13.33 109.197.13.33 109.197.13.149 122.114.118.63 141.101.231.182 141.101.231.203 185.148.82.122 186.169.171.32 188.18.253.203 192.250.200.250 194.59.250.237 195.231.4.132 195.231.4.217 209.97.191.87 212.74.202.30 212.253.90.11 212.253.90.11 212.253.90.111 2001:4800:780e:510:a8cf:392e:ff04:8982 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 2001:4860:4860::8844/126 2001:4860:4860::8848/125 2001:4860:4860::8850/124 2001:4860:4860::8860/123 2001:4860:4860::8880/125 2001:4860:4860::8888/128 2001:4860:4860::8888 2606:4700:4700::1001 2606:4700:4700::1111 2620:74:1b::1:1 2620:74:1c::2:2 2620:fe::9 2620:fe::fe 2620:119:35::35 2620:119:53::53 2a00:5a60::ad1:ff 2a00:5a60::ad2:ff 2a0d:2a00:1::2 2a0d:2a00:2::2]
+```
+Finally, we use a comparison that orders addresses and blocks by trie order, excluding the ranges which have been sorted to the front of the slice.
+```go
+ipAddrs := ipItems[len(ipv6Ranges)+len(ipv4Ranges):]
+	
+sort.Slice(ipAddrs, func(i, j int) bool {
+	firstAddr := ipAddrs[i].(ipaddr.IPAddressType).ToIP()
+	secondAddr := ipAddrs[j].(ipaddr.IPAddressType).ToIP()
+	if firstAddr.IsIPv4() {
+		if secondAddr.IsIPv4() {
+			return firstAddr.ToIPv4().TrieCompare(secondAddr.ToIPv4()) < 0
+		}
+		return true
+	} else if secondAddr.IsIPv6() {
+		return firstAddr.ToIPv6().TrieCompare(secondAddr.ToIPv6()) < 0
+	}
+	return false
+})
+
+fmt.Println("The sorted IP addresses and blocks are:\n", ipAddrs)
+```
+Output:
+```
+The sorted IP addresses and blocks are:
+ [26.154.36.255 37.99.32.76 37.99.32.144 46.56.236.163 62.109.3.240 62.109.3.240/28 62.109.4.0/22 62.109.11.226 62.109.8.0/21 62.109.16.0/20 62.109.32.0/19 62.109.64.0/18 62.109.128.0/17 62.110.0.0/15 62.112.0.0/12 62.128.0.0/9 62.192.232.40 63.0.0.0/8 64.0.0.0/4 82.200.127.52 80.0.0.0/5 88.250.248.235 88.0.0.0/7 90.0.0.0/8 91.0.0.0/10 91.64.0.0/12 91.80.0.0/14 91.84.0.0/15 91.86.0.0/16 91.87.0.0/18 91.87.64.0/26 91.87.64.64/28 91.87.64.80/29 91.87.64.88/31 91.87.64.89 103.192.63.244 109.197.13.33 109.197.13.33 109.197.13.149 122.114.118.63 141.101.231.182 141.101.231.203 185.148.82.122 186.169.171.32 188.18.253.203 192.250.200.250 194.59.250.237 195.231.4.132 195.231.4.217 209.97.191.87 212.74.202.30 212.253.90.11 212.253.90.11 212.253.90.111 2001:4800:780e:510:a8cf:392e:ff04:8982 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 2001:4860:4860::8844/126 2001:4860:4860::8848/125 2001:4860:4860::8850/124 2001:4860:4860::8860/123 2001:4860:4860::8880/125 2001:4860:4860::8888 2001:4860:4860::8888/128 2606:4700:4700::1001 2606:4700:4700::1111 2620:74:1b::1:1 2620:74:1c::2:2 2620:fe::9 2620:fe::fe 2620:119:35::35 2620:119:53::53 2a00:5a60::ad1:ff 2a00:5a60::ad2:ff 2a0d:2a00:1::2 2a0d:2a00:2::2]
+set is: [2001:4860:4860::8888 2620:fe::fe 2620:fe::9 2606:4700:4700::1111 2a0d:2a00:1::2 2a0d:2a00:2::2 2620:74:1b::1:1 2620:74:1c::2:2 2001:4801:7825:103:be76:4eff:fe10:2e49 2a00:5a60::ad2:ff 2001:4860:4860::8844 2620:119:35::35 2620:119:53::53 2606:4700:4700::1001 2001:4800:780e:510:a8cf:392e:ff04:8982 2a00:5a60::ad1:ff]
 ```
 
 &#8203;
