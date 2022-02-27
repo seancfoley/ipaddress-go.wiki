@@ -927,7 +927,7 @@ Output:
 set contains ffff::aaaa false
 set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
 ```
-Any address in the library can be converted to an address of the base type Address, and that type provides map keys, so that is the key type to use for a map supporting more than one address version or format.  We create an IP-version agnostic set type as follows:
+Any address in the library can be converted to an address of the base type Address, and that type provides the key type AddressKey, so AddressKey is the key type to use for a map supporting more than one address version or format.  We create an IP-version agnostic set type as follows:
 ```go
 type IPSet struct {
 	elements map[ipaddr.AddressKey]*ipaddr.IPAddress
