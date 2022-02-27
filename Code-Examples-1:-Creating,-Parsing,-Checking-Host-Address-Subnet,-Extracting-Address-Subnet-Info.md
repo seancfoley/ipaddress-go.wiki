@@ -30,7 +30,7 @@ if addr != nil {
 	// use address
 }
 ```
-Comparing to the analogous code with the Java library...
+Comparing to the analogous code with the [Java library](https://github.com/seancfoley/IPAddress)...
 ### *Java*
 You can either validate using exceptions:
 
