@@ -873,7 +873,7 @@ However, such address item types are [not comparable with Go language operators]
 In fact, Go's [standard SDK types in the net package](https://golang.org/pkg/net) net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, are also not comparable with Go language operators.
 This means [none of these types can be used as keys for Go's built-in map type](https://go.dev/doc/effective_go#maps).
 
-Instead, you can use the key types associated with the addresses, subnets and ranges in this library.
+Instead, you can use the key types associated with the address and range types in this library.
 
 Here we show how to use keys to create maps (and thus sets).
 The built-in maps are hash maps, so here we create a hash set of them using their associated keys.  We create an IPv6Address set type as follows:
