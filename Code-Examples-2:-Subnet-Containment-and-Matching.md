@@ -927,10 +927,10 @@ Output:
 set contains ffff::aaaa false
 set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
 ```
-Any address in the library can be converted to an address of the base type Address, and that type provides the key type AddressKey, so AddressKey is the key type to use for a map supporting more than one address version or format.  We create an IP-version agnostic set type as follows:
+Any address in the library can be converted to an address of the base type Address, and that type provides AddressKey map keys, so that is the type to use for a map using any address as keys.  For a map using any IP address as keys, you can choose IPAddressKey.  We create an IP-version agnostic set type as follows:
 ```go
 type IPSet struct {
-	elements map[ipaddr.AddressKey]*ipaddr.IPAddress
+	elements map[ipaddr.IPAddressKey]*ipaddr.IPAddress
 }
 
 func (set IPSet) Contains(addr *ipaddr.IPAddress) (contains bool) {
@@ -956,7 +956,7 @@ func (set IPSet) String() string {
 ```
 Here we convert all addresses and blocks from the ipAddrs slice in the previous example to the IPAddress type, in order to populate a larger version-agnostic set.
 ```go
-ipSet := IPSet{make(map[ipaddr.AddressKey]*ipaddr.IPAddress)}
+ipSet := IPSet{make(map[ipaddr.IPAddressKey]*ipaddr.IPAddress)}
 for _, addr := range ipAddrs {
 	ipSet.Add(addr.(ipaddr.IPAddressType).ToIP())
 }
