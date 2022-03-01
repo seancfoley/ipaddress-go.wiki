@@ -908,7 +908,7 @@ ipv6Set := IPv6Set{make(map[ipaddr.IPv6AddressKey]struct{})}
 for _, addr := range ipv6Addrs {
 	ipv6Set.Add(addr)
 }
-fmt.Println("set is:", ipv6Set, "\n")
+fmt.Println("set is:", ipv6Set)
 ```
 Output:
 ```
@@ -959,7 +959,7 @@ ipSet := IPSet{make(map[ipaddr.IPAddressKey]*ipaddr.IPAddress)}
 for _, addr := range ipAddrs {
 	ipSet.Add(addr.(ipaddr.IPAddressType).ToIP())
 }
-fmt.Println("set is:", ipSet, "\n")
+fmt.Println("set is:", ipSet)
 ```
 Output:
 ```
