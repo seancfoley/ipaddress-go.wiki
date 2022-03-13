@@ -506,7 +506,7 @@ The arbitrary address range we choose for the example is 2610:: to 2a08::, so we
 low := ipaddr.NewIPAddressString("2610::").GetAddress().ToIPv6()
 high := ipaddr.NewIPAddressString("2a08::").GetAddress().ToIPv6()
 ```
-The simplest way is to simply sort in place in the slice:
+The simplest way is to simply sort in place in the slice.  Once sorted, we can iterate through the slice first comparing with the lower bound of our range, and then the upper:
 ```go
 sort.Slice(addresses, func(i, j int) bool {
 	return addresses[i].Compare(addresses[j]) < 0
@@ -515,9 +515,10 @@ fmt.Println("The addresses are:")
 for i, addr := range addresses {
 	if addr.Compare(low) >= 0 {
 		for _, addr := range addresses[i:] {
-			if addr.Compare(high) <= 0 {
-				fmt.Println(addr)
+			if addr.Compare(high) > 0 {
+				break
 			}
+			fmt.Println(addr)
 		}
 		break
 	}
