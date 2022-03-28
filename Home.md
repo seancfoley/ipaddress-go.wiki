@@ -1,3 +1,6 @@
 * [Code examples](Code-Examples)
 
 * See a [list of users of the Java library](https://github.com/seancfoley/IPAddress/wiki)
+
+This is a list of some of the users of this library:
+* [SAP](https://www.sap.com/index.html)
