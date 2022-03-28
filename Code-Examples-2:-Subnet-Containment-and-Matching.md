@@ -691,7 +691,7 @@ range 8 82.200.127.52 -> 103.192.63.244 contains 88.255.1.1
 range 9 88.250.248.235 -> 188.18.253.203 contains 88.255.1.1
 range 10 88.250.248.235 -> 212.74.202.30 contains 88.255.1.1
 ```
-Here is an alternative algorithm.  The following algorithm using a trie is a constant time operation O(1) for each search candidate. Building the trie is O(n).  So this is best for cases where you may be doing multiple searches to find the containing ranges, and the list of ranges is fixed, or is not changing much.
+Here is an alternative algorithm.  The following algorithm, using a trie, is a constant time operation O(1) for each search candidate. Building the trie is O(n).  So this is best for cases where you may be doing multiple searches to find the containing ranges, and the list of ranges is fixed, or is not changing much.
 
 We convert each range to spanning blocks that can be added to an associative address trie, and map each block to the original range.
 ```go
