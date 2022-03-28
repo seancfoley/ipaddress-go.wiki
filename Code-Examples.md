@@ -20,6 +20,7 @@ Subnet or Range Containment and Matching
 * [Get Prefix Blocks Common to List of Addresses](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#get-prefix-blocks-common-to-list-of-addresses)
 * [Longest Prefix Match](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#longest-prefix-match)
 * [Select Addresses and Subnets within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-addresses-and-subnets-within-arbitrary-address-range)
+* [Select Address Ranges Containing Arbitrary Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-address-ranges-containing-arbitrary-address-or-subnet)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 * [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
 * [Use Addresses as Keys for Go built-in maps](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#use-addresses-as-keys-for-go-built-in-maps)
