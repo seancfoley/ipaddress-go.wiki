@@ -693,11 +693,7 @@ range 10 88.250.248.235 -> 212.74.202.30 contains 88.255.1.1
 ```
 Here is an alternative algorithm.  The following algorithm using a trie is a constant time operation O(1) for each search candidate. Building the trie is O(n).  So this is best for cases where you may be doing multiple searches to find the containing ranges, and the list of ranges is fixed, or is not changing much.
 
-Convert each range to spanning blocks that can be added to an associative address trie.  Map each trie entry to the original range.
-
-Look up the containing blocks in the trie.  This is a constant time operation that requires at most 32 comparisons because IPv4 address bit-size is 32.  On average, it will do log(n) comparisons where n is the number of items in the trie.  So in this example, the average is 9 comparisons (trie size is 421), less than the 28 comparisons required with the previous code.
-
-Add the entries to the trie:
+We convert each range to spanning blocks that can be added to an associative address trie, and map each block to the original range.
 ```go
 trie := ipaddr.AssociativeAddressTrie{}
 for _, rng := range ipRanges {
@@ -717,7 +713,9 @@ for _, rng := range ipRanges {
 fmt.Printf("The trie has %d blocks\n", trie.Size())
 //print the trie with: fmt.Println(trie)
 ```
-Look up the trie elements containing the address `88.255.1.1`, and from each get the associated ranges.
+We look up the trie elements containing the address `88.255.1.1`.  This is a constant time operation that requires at most 32 comparisons because IPv4 address bit-size is 32.  On average, it will do log(n) comparisons where n is the number of items in the trie.  So in this example, the average is 9 comparisons (trie size is 421), less than the 28 comparisons required with the previous code.
+
+From each containing block trie element, we get the associated ranges:
 ```go
 trieNode := trie.ElementsContaining(addrToCheck.ToAddressBase())
  
