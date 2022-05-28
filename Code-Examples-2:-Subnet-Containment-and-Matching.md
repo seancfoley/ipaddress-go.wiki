@@ -426,8 +426,8 @@ Here is the trie:
   │ └─● 10.0.2.15 (1)
   └─● 127.0.0.1 (1)
 ```
-We can use the longestPrefixMatch method to get the desired matching element.
-We can also use the elementsContaining method to get a list of all containing subnets (all matching prefixes, not just the longest).
+We can use the LongestPrefixMatch method to get the desired matching element.
+We can also use the ElementsContaining method to get a list of all containing subnets (all matching prefixes, not just the longest).
 ```go
 longPrefMatch(trie, "8.9.8.10")
 longPrefMatch(trie, "8.9.8.11")
@@ -440,9 +440,8 @@ func longPrefMatch(trie *ipaddr.IPv4AddressTrie, addrStr string) {
 	result := trie.LongestPrefixMatch(addr)
 	fmt.Println("Longest prefix match for " + addr.String() + " is " + result.String())
 
-	node := trie.ElementsContaining(addr)
-	listTrie := node.AsNewTrie()
-	fmt.Println("All matching prefixes: " + listTrie.String())
+	path := trie.ElementsContaining(addr)
+	fmt.Println("All matching prefixes: " + path.String())
 }
 ```
 Output:
