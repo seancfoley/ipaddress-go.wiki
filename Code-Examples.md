@@ -1,6 +1,6 @@
 These are the Go code examples.  You can also compare to the [Java code examples](https://github.com/seancfoley/IPAddress/wiki/Code-Examples).
 
-Creating, Parsing, Checking Host/Address/Subnet, Extracting Address/Subnet Info
+Creating, Parsing, Extracting Address/Subnet Info
 
 * [Parse IP Address or Subnet String](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#parse-ip-address-or-subnet-string)  
 * [Parse IP Address String with Prefix Length as Subnet or IP Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)
