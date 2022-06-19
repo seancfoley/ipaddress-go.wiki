@@ -694,11 +694,11 @@ The following is an alternative algorithm using a trie.  Each search is a consta
 
 We convert each range to spanning blocks that can be added to an associative address trie, and map each block to the original range.
 ```go
-trie := ipaddr.AssociativeAddressTrie{}
+ipv4Trie := ipaddr.AssociativeAddressTrie{}
 for _, rng := range ipRanges {
     blocks := rng.SpanWithPrefixBlocks()
     for _, block := range blocks {
-        trie.Remap(block.ToAddressBase(), 
+        ipv4Trie.Remap(block.ToAddressBase(), 
             func(existing ipaddr.NodeValue) ipaddr.NodeValue {
                 // make the node point to the original range(s)
                 if existing == nil {
@@ -709,26 +709,20 @@ for _, rng := range ipRanges {
             })
     }
 }
-fmt.Printf("The trie has %d blocks\n", trie.Size())
-//print the trie with: fmt.Println(trie)
+fmt.Printf("The trie has %d blocks\n", ipv4Trie.Size())
+//print the trie with: fmt.Println(ipv4Trie)
 ```
 We look up the trie elements containing the address `88.255.1.1`.  This is a constant time operation that requires at most 32 comparisons because IPv4 address bit-size is 32.  On average, it will do log(n) comparisons where n is the number of items in the trie.  So in this example, the average is 9 comparisons (trie size is 421), less than the 28 comparisons required with the previous code.
 
 From each containing block trie element, we get the associated ranges:
 ```go
-trieNode := trie.ElementsContaining(addrToCheck.ToAddressBase())
- 
-// ElementsContaining returns a linked list in trie form of containing blocks.
-// The mapped values of each in the list are the containing ranges.
+triePath := ipv4Trie.ElementsContaining(addrToCheck.ToAddressBase())
 var result []*ipaddr.IPAddressSeqRange
-for trieNode != nil {
-    ranges := trieNode.GetValue().([]*ipaddr.IPAddressSeqRange)
-    result = append(result, ranges...)
-    if trieNode.GetUpperSubNode() != nil {
-        trieNode = trieNode.GetUpperSubNode()
-    } else {
-        trieNode = trieNode.GetLowerSubNode()
-    }
+triePathNode := triePath.ShortestPrefixMatch()
+for triePathNode != nil {
+	ranges := triePathNode.GetValue().([]*ipaddr.IPAddressSeqRange)
+	result = append(result, ranges...)
+	triePathNode = triePathNode.Next()
 }
 fmt.Printf("The %d containing ranges are: %v", len(result), result)
 ```
