@@ -215,7 +215,8 @@ With a single operation we determine whether a block contains address 188.18.253
 ```go
 toFindAddrStr := ipaddr.NewIPAddressString("188.18.253.203")
 toFindBlockFor := toFindAddrStr.GetAddress().ToIPv4()
-containingNode := blocksTrie.ElementsContaining(toFindBlockFor)
+containingPath := blocksTrie.ElementsContaining(toFindBlockFor)
+containingNode := containingPath.ShortestPrefixMatch()
 if containingNode != nil {
 	fmt.Printf("For address %v containing block is %v\n",
 		toFindBlockFor, containingNode.GetKey())
