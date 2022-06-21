@@ -92,7 +92,7 @@ This convention follows the same convention in common usage by network engineers
 
 With this convention, the address 1.2.0.0/16, with a zero host, often called the _network address_, is the entire network of addresses with the same 16-bit prefix 1.2. Meanwhile, the address 1.2.3.4/16, with a non-zero host, is the single address 1.2.3.4 in that same network. [Sometimes](https://docs.python.org/3/library/ipaddress.html#interface-objects) it is [called](https://docs.oracle.com/javase/8/docs/api/java/net/InterfaceAddress.html) an _interface address_.
 
-The same convention applies to IPv6.
+The same convention applies to IPv6 in this library.  In fact, with IPv6, the address with a zero host is specified to be the [subnet router anycast address](https://datatracker.ietf.org/doc/html/rfc4291#section-2.6.1) and is generally not intended to be used for a host, but to be used to communicate with a router for the given subnet.
 
 If you wish to see the network and host bits, use the method `ToBinaryString()`
 
