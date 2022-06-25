@@ -6,9 +6,11 @@
 * [Longest Prefix Match](#longest-prefix-match)
 * [Select Addresses and Subnets within Arbitrary Address Range](#select-addresses-and-subnets-within-arbitrary-address-range)
 * [Select Address Ranges Containing Arbitrary Address or Subnet](#select-address-ranges-containing-arbitrary-address-or-subnet)
+* [Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block)
+* [Select Address Ranges Intersecting with Arbitrary Address Range](#select-address-ranges-intersecting-with-arbitrary-range)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 * [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
-* [Use Addresses as Keys for Go built-in maps](#use-addresses-as-keys-for-go-built-in-maps)
+* [Use Addresses or Address Ranges as Keys for Go built-in maps](#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps)
 
 &#8203;
 ## Check if Subnet contains Address or Subnet
@@ -733,6 +735,180 @@ The trie has 421 blocks
 The 10 containing ranges are: [26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 185.148.82.122 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 186.169.171.32 46.56.236.163 -> 195.231.4.217 82.200.127.52 -> 103.192.63.244 62.109.3.240 -> 91.87.64.89 88.250.248.235 -> 188.18.253.203 88.250.248.235 -> 212.74.202.30]
 ```
 
+
+&#8203;
+## Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block
+Given a list of CIDR blocks and addresses, we find which ones intersect with a given subnet.
+With CIDR blocks, intersection means either containment or equality.
+In other words, if two blocks intersect, then they are either the same, or one is contained in the other.
+
+We start with some blocks and addresses:
+```go
+ipv6BlockStrs := []string{
+	"2001:4860:4860::8888",
+	"2001:4860:4860::/64",
+	"2001:4860:4860::/96",
+	"2001:4860:4860:0:1::/96",
+	"2001:4860:4860::8844",
+
+	"2001:4801:7825:103:be76:4eff::/96",
+	"2001:4801:7825:103:be76:4efe::/96",
+	"2001:4801:7825:103:be76::/80",
+	"2001:4801:7825:103:be75::/80",
+	"2001:4801:7825:103:be77::/80",
+	"2001:4801:7825:103:be76:4eff:fe10:2e49",
+
+	"2001:4800:780e:510:a8cf:392e:ff04:8982",
+	"2001:4800:7825:103:be76:4eff:fe10:2e49",
+	"2001:4800:7825:103:be76:4eff:fe10:2e48",
+	"2001:4800:7800::/40",
+	"2001:4800:7825::/40",
+	"2001:4800:7825:103::/64",
+	"2001:4800:780e:510::/64",
+	"2001:4800:780e:510:a8cf::/80",
+	"2001:4800:780e:510:a8ff::/80",
+	"2001:4800:7825:103:be76:4eff::/96",
+	"2001:4800:7825:103:be76:4efe::/96",
+	"2001:4800:7825:103:be76::/80",
+	"2001:4800:7825:103:ce76::/80",
+
+	"2620:fe::fe",
+	"2620:fe::9",
+	"2620:119:35::/64",
+	"2620:119:35::35",
+	"2620:119:35::37",
+	"2620:119:53::53",
+}
+		
+blocks := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
+for _, str := range ipv6BlockStrs {
+	blocks = append(blocks, ipaddr.NewIPAddressString(str).GetAddress())
+}
+```
+Our example block to check for intersection is 2001:4800:7825:103:be76:4000::/84
+```go
+candidate := ipaddr.NewIPAddressString("2001:4800:7825:103:be76:4000::/84").GetAddress()		
+```
+One way is to simply iterate through the ranges:
+```go
+containing := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
+contained := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
+
+for _, block := range blocks {
+	if block.Contains(candidate) {
+		containing = append(containing, block)
+	} else if candidate.Contains(block) {
+		contained = append(contained, block)
+	}
+}
+fmt.Printf("contained by %v\ncontains %v\n", containing, contained)
+```
+Output:
+```
+contained by [2001:4800:7800::/40 2001:4800:7825:103::/64 2001:4800:7825:103:be76::/80]
+contains [2001:4800:7825:103:be76:4eff:fe10:2e49 2001:4800:7825:103:be76:4eff:fe10:2e48 2001:4800:7825:103:be76:4eff::/96 2001:4800:7825:103:be76:4efe::/96]
+```
+Suppose you wanted to repeat this operation many times against the same set of blocks.
+Then comparing every block in the list, every time, is expensive, especially if the list is large or the check is repeated many times.
+In such cases a more efficient option is to use a trie.
+Create a trie with all the addresses, and use that to check for containment.
+```go
+trie := ipaddr.AddressTrie{}
+
+for _, block := range blocks {
+	trie.Add(block.ToAddressBase())
+}
+containingBlocks := trie.ElementsContaining(candidate.ToAddressBase())
+containedBlocks := trie.ElementsContainedBy(candidate.ToAddressBase())
+
+// convert the linked list and the trie to slices, respectively
+containing, contained = containing[:0], contained[:0]
+for block := containingBlocks.ShortestPrefixMatch(); block != nil; block = block.Next() {
+	containing = append(containing, block.GetKey().ToIP())
+}
+iter := containedBlocks.Iterator()
+for block := iter.Next(); block != nil; block = iter.Next() {
+	contained = append(contained, block.ToIP())
+}
+fmt.Printf("contained by %v\ncontains %v\n", containing, contained)
+```
+Output:
+```
+contained by [2001:4800:7800::/40 2001:4800:7825:103::/64 2001:4800:7825:103:be76::/80]
+contains [2001:4800:7825:103:be76:4efe::/96 2001:4800:7825:103:be76:4eff::/96 2001:4800:7825:103:be76:4eff:fe10:2e48 2001:4800:7825:103:be76:4eff:fe10:2e49]
+```
+
+&#8203;
+## Select Address Ranges Intersecting with Arbitrary Range
+Given a list of sequential address ranges, we find which ones intersect with a given range.
+This is similar to the previous example, although range intersection is not always containment, as is the case with CIDR blocks.
+
+Much like the previous example for CIDR blocks, one way is to simply iterate through the ranges.
+		
+We reuse the array of 28 ranges in the variable `ipRanges` from the [second-previous example](#select-address-ranges-containing-arbitrary-address-or-subnet).
+The range from 37.97.0.0 to 88.0.0.0 is this example's arbitrary range to check for intersection.
+```go
+candidateRange := ipaddr.NewIPAddressString("37.97.0.0").GetAddress().
+	SpanWithRange(ipaddr.NewIPAddressString("88.0.0.0").GetAddress())
+
+intersectingRanges := IPAddressSeqRangeSet{make(map[ipaddr.IPAddressSeqRangeKey]struct{})}
+for _, rng := range ipRanges {
+	if rng.Intersect(candidateRange) != nil {
+		intersectingRanges.Add(rng)
+	}
+}
+
+fmt.Println("intersects: ", intersectingRanges.Elements())
+```
+Output:
+```
+intersects:  [26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 62.192.232.40 37.99.32.76 -> 141.101.231.182 46.56.236.163 -> 195.231.4.217 26.154.36.255 -> 82.200.127.52 37.99.32.144 -> 185.148.82.122 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 82.200.127.52 -> 103.192.63.244]
+```
+Much like the previous example, when you need to repeat this operation many times against the same list of ranges,
+and that list of ranges may be large, then comparing with each and every range in the list is expensive.
+Once again, a more efficient option is to use a trie.
+		
+This time, in order to use a trie, we must first convert each range to its associated spanning CIDR blocks.
+We can recover the original range from each by using an associative trie that maps each trie element to its originating ranges.
+		
+We created such a trie in the [second-previous example](#select-address-ranges-containing-arbitrary-address-or-subnet).  It was populated from our example ranges using the trie's `remap` operation and stored in the variable `ipv4Trie`.  We can reuse that same trie here. 
+
+To use the trie we must also split the candidate range into spanning blocks:
+```go
+blocks := candidateRange.SpanWithPrefixBlocks()
+```		
+For each such block we check for intersecting blocks in the trie.  We use a set type IPAddressSeqRangeSet which will be defined in a further [example](#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps).
+```go
+intersectingRanges = IPAddressSeqRangeSet{make(map[ipaddr.IPAddressSeqRangeKey]struct{})}
+for _, block := range blocks {
+	containingPath := ipv4Trie.ElementsContaining(block.ToAddressBase())
+	containedBlocks := ipv4Trie.ElementsContainedBy(block.ToAddressBase())
+
+	// We must map these intersecting blocks back to their original ranges.
+	for containingNode := containingPath.ShortestPrefixMatch(); containingNode != nil; containingNode = containingNode.Next() {
+		ranges := containingNode.GetValue().([]*ipaddr.IPAddressSeqRange)
+		for _, rng := range ranges {
+			intersectingRanges.Add(rng)
+		}
+	}
+	if containedBlocks != nil {
+		nodeIterator := containedBlocks.ContainingFirstIterator(true)
+		for nodeIterator.HasNext() {
+			ranges := nodeIterator.Next().GetValue()
+			for _, rng := range ranges.([]*ipaddr.IPAddressSeqRange) {
+				intersectingRanges.Add(rng)
+			}
+		}
+	}
+}
+fmt.Println("intersects: ", intersectingRanges.Elements())
+```
+Output:
+```go
+intersects:  [37.99.32.144 -> 185.148.82.122 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 195.231.4.217 82.200.127.52 -> 103.192.63.244 26.154.36.255 -> 82.200.127.52 37.99.32.76 -> 62.192.232.40]
+```
+
+
 &#8203;
 ## Look up Associated IP Address Data by Containing Subnet or Matching Address
 Suppose we had a number of regional buildings, departments, and employees in an organization.
@@ -963,7 +1139,7 @@ The sorted IP addresses and blocks are:
 ```
 
 &#8203;
-## Use Addresses as Keys for Go built-in maps
+## Use Addresses or Address Ranges as Keys for Go built-in maps
 
 Previous examples showed that you can use tries for sets,
 and associative address tries for maps, with the elements or keys being addresses or CIDR prefix blocks, using a bitwise comparison between any two prefix blocks or individual addresses.  The preceding example showed some additional comparisons available for address items in general.
@@ -1074,4 +1250,22 @@ Output:
 ```
 set contains ffff::aaaa false
 set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
+```
+Similarly, we can create sets of IP address ranges using address range keys.  Here we define a set that can hold both IPv4 and IPv6 address ranges.
+```go
+type IPAddressSeqRangeSet struct {
+	elements map[ipaddr.IPAddressSeqRangeKey]struct{}
+}
+
+func (set IPAddressSeqRangeSet) Add(addr *ipaddr.IPAddressSeqRange) {
+	set.elements[*addr.ToKey()] = struct{}{}
+}
+
+func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange) {
+	elements = make([]ipaddr.IPAddressSeqRange, 0, len(set.elements))
+	for key, _ := range set.elements {
+		elements = append(elements, *key.ToSeqRange())
+	}
+	return
+}
 ```
