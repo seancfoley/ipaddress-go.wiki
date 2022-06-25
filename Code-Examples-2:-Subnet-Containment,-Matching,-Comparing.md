@@ -1257,8 +1257,8 @@ type IPAddressSeqRangeSet struct {
 	elements map[ipaddr.IPAddressSeqRangeKey]struct{}
 }
 
-func (set IPAddressSeqRangeSet) Add(addr *ipaddr.IPAddressSeqRange) {
-	set.elements[*addr.ToKey()] = struct{}{}
+func (set IPAddressSeqRangeSet) Add(rng *ipaddr.IPAddressSeqRange) {
+	set.elements[*rng.ToKey()] = struct{}{}
 }
 
 func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange) {
@@ -1266,6 +1266,11 @@ func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange)
 	for key, _ := range set.elements {
 		elements = append(elements, *key.ToSeqRange())
 	}
+	return
+}
+
+func (set IPAddressSeqRangeSet) Contains(rng *ipaddr.IPAddressSeqRange) (contains bool) {
+	_, contains = set.elements[*rng.ToKey()]
 	return
 }
 ```
