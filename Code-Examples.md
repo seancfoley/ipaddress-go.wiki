@@ -13,17 +13,19 @@ Creating, Parsing, Extracting Address/Subnet Info
 
 Subnet or Range Containment and Matching
 
-* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#check-if-subnet-contains-address-or-subnet)
-* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#check-if-address-or-subnet-falls-within-arbitrary-address-range)
-* [Select CIDR Prefix Block Subnets Containing an Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-cidr-prefix-block-subnets-containing-an-address)
-* [Select Addresses Contained by a CIDR Prefix Block Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-addresses-contained-by-a-cidr-prefix-block-subnet)
-* [Get Prefix Blocks Common to List of Addresses](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#get-prefix-blocks-common-to-list-of-addresses)
-* [Longest Prefix Match](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#longest-prefix-match)
-* [Select Addresses and Subnets within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-addresses-and-subnets-within-arbitrary-address-range)
-* [Select Address Ranges Containing Arbitrary Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#select-address-ranges-containing-arbitrary-address-or-subnet)
-* [Look up Associated IP Address Data by Containing Subnet or Matching Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
-* [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
-* [Use Addresses as Keys for Go built-in maps](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment-and-Matching#use-addresses-as-keys-for-go-built-in-maps)
+* [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#check-if-subnet-contains-address-or-subnet)
+* [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#check-if-address-or-subnet-falls-within-arbitrary-address-range)
+* [Select CIDR Prefix Block Subnets Containing an Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-cidr-prefix-block-subnets-containing-an-address)
+* [Select Addresses Contained by a CIDR Prefix Block Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-addresses-contained-by-a-cidr-prefix-block-subnet)
+* [Get Prefix Blocks Common to List of Addresses](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#get-prefix-blocks-common-to-list-of-addresses)
+* [Longest Prefix Match](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#longest-prefix-match)
+* [Select Addresses and Subnets within Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-addresses-and-subnets-within-arbitrary-address-range)
+* [Select Address Ranges Containing Arbitrary Address or Subnet](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-address-ranges-containing-arbitrary-address-or-subnet)
+* [Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block)
+* [Select Address Ranges Intersecting with Arbitrary Address Range](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-address-ranges-intersecting-with-arbitrary-range)
+* [Look up Associated IP Address Data by Containing Subnet or Matching Address](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
+* [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
+* [Use Addresses as Keys for Go built-in maps](https://github.com/seancfoley/ipAddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#use-addresses-as-keys-for-go-built-in-maps)
 
 Subnetting and Other Subnet Operations
 
