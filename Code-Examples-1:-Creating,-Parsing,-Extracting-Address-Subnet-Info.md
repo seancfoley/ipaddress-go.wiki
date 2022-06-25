@@ -332,6 +332,7 @@ func cidr(str string) {
 	
 	// three different ways to get the network address
 	networkAddr, _ := addr.Mask(mask)
+	networkAddr = networkAddr.WithoutPrefixLen()
 	networkAddrAnotherWay := addr.GetLower().WithoutPrefixLen()
 	zeroHost, _ := addr.ToZeroHost()
 	networkAddrOneMoreWay := zeroHost.WithoutPrefixLen()
@@ -351,7 +352,7 @@ Output:
 	segments: [192 168 10 0-255]
 	size: 256
 	network mask: 255.255.255.0
-	network address: 192.168.10.0/24
+	network address: 192.168.10.0
 
 	IPv6 address: 2001:db8:abcd:12::/64
 	prefix length: 64
@@ -359,7 +360,7 @@ Output:
 	segments: [0x2001 0xdb8 0xabcd 0x12 0x0-0xffff 0x0-0xffff 0x0-0xffff 0x0-0xffff]
 	size: 18446744073709551616
 	network mask: ffff:ffff:ffff:ffff::
-	network address: 2001:db8:abcd:12::/64
+	network address: 2001:db8:abcd:12::
 
 
 
