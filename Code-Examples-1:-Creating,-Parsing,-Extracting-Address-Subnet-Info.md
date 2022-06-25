@@ -337,7 +337,7 @@ func cidr(str string) {
 	networkAddrOneMoreWay := zeroHost.WithoutPrefixLen()
 
 	fmt.Printf("%v address: %v\nprefix length: %v\nbit length: %v\nsegments: %v\n"+
-		"size: %v\nmask: %v\nnetwork address: %v\n\n",
+		"size: %v\nnetwork mask: %v\nnetwork address: %v\n\n",
 		version, addr, prefixLen, bitLength, segments, size, mask, networkAddr)
 
 	_, _ = networkAddrAnotherWay, networkAddrOneMoreWay
@@ -350,7 +350,7 @@ Output:
 	bit length: 32
 	segments: [192 168 10 0-255]
 	size: 256
-	mask: 255.255.255.0
+	network mask: 255.255.255.0
 	network address: 192.168.10.0/24
 
 	IPv6 address: 2001:db8:abcd:12::/64
@@ -358,7 +358,7 @@ Output:
 	bit length: 128
 	segments: [0x2001 0xdb8 0xabcd 0x12 0x0-0xffff 0x0-0xffff 0x0-0xffff 0x0-0xffff]
 	size: 18446744073709551616
-	mask: ffff:ffff:ffff:ffff::
+	network mask: ffff:ffff:ffff:ffff::
 	network address: 2001:db8:abcd:12::/64
 
 
