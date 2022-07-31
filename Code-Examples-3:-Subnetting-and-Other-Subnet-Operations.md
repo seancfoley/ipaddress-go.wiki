@@ -51,6 +51,23 @@ skipping...
 255: 192.168.5.254/24
 256: 192.168.5.255/24
 ```
+You can use `ToPrefixBlock` to [get the containing block, if not a zero-host subnet](https://github.com/seancfoley/IPAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#to-get-just-the-prefix-block-subnet).
+You can use `WithoutPrefixLen` to remove the prefix length from all iterated addresses.
+```go
+subnet := ipaddr.NewIPAddressString("1.186.0.1/15").GetAddress().
+	ToPrefixBlock().WithoutPrefixLen()
+iterator := subnet.Iterator()
+for i := 0; i < 4 && iterator.HasNext(); i++ {
+	fmt.Println(iterator.Next())
+}
+```
+Output:
+```
+1.186.0.0
+1.186.0.1
+1.186.0.2
+1.186.0.3
+```
 
 &#8203;
 ## Iterate through Subnet Boundaries
