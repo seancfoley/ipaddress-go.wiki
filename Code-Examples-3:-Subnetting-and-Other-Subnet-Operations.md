@@ -60,6 +60,8 @@ iterator := subnet.Iterator()
 for i := 0; i < 4 && iterator.HasNext(); i++ {
 	fmt.Println(iterator.Next())
 }
+count := subnet.GetCount()
+fmt.Println(count.Sub(count, big.NewInt(int64(listNum))), "more addresses...")
 ```
 Output:
 ```
@@ -67,6 +69,7 @@ Output:
 1.186.0.1
 1.186.0.2
 1.186.0.3
+131068 more addresses...
 ```
 
 &#8203;
