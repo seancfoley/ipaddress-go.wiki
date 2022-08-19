@@ -430,7 +430,7 @@ Output:
 ```
 1.2.3.4 with zero host for prefix length 24 is 1.2.3.0
 ```
-Or simply pair the prefix length with the address
+Or simply pair the prefix length with the address:
 ```go
 addr = ipAddr.SetPrefixLen(prefixLen.Len())
 fmt.Println(ipAddr, "with prefix length", prefixLen, "is", addr)
