@@ -4,6 +4,7 @@
 * [Parse Socket Address](#parse-socket-address)
 * [Convert to/from []byte, int, or big.Int](#convert-tofrom-bytes-int-or-bigint)
 * [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
+* [Apply Masks and Prefix Lengths](#apply-masks-and-prefix-lengths)
 * [Check if Multicast](#check-if-multicast)
 * [Control Parsing of IP Addresses with Fewer Segments than Standard](#control-parsing-of-ip-addresses-with-fewer-segments-than-standard)
 
@@ -362,6 +363,73 @@ Output:
 	network mask: ffff:ffff:ffff:ffff::
 	network address: 2001:db8:abcd:12::
 
+
+
+&#8203;
+## Apply Masks and Prefix Lengths
+
+Starting with a mask string we can convert directly to a prefix length:
+```go
+maskStr := "255.255.255.0"
+mask := ipaddr.NewIPAddressString(maskStr).GetAddress()
+prefixLen := mask.GetBlockMaskPrefixLen(true)
+fmt.Println(maskStr, "is the network mask for prefix length", prefixLen)
+```
+Output:
+```
+255.255.255.0 is the network mask for prefix length 24
+```
+Or we can parse addresses paired with masks, which converts the mask to a prefix length and pairs it with the address:
+```go
+addrStr := "1.2.3.4"
+fullAddrStr := addrStr + ipaddr.PrefixLenSeparatorStr + maskStr
+addr := ipaddr.NewIPAddressString(fullAddrStr).GetAddress()
+prefixLen = addr.GetPrefixLen()
+fmt.Println(fullAddrStr, "parsed as", addr, "has prefix length", prefixLen)
+```
+Output:
+```
+1.2.3.4/255.255.255.0 parsed as 1.2.3.4/24 has prefix length 24
+```
+We can obtain the enclosing block, the network for that mask:
+```go
+block := addr.ToPrefixBlock()
+blockNoPrefix := block.WithoutPrefixLen()
+fmt.Println("Enclosing block is", block.String()+", without prefix length it is", blockNoPrefix)
+```
+Output:
+```
+Enclosing block is 1.2.3.0/24, without prefix length it is 1.2.3.*
+```
+In the reverse direction, we can obtain the network mask corresponding to the prefix length:
+```go
+networkMaskAgain := ipaddr.IPv4Network.
+	GetNetworkMask(prefixLen.Len()).WithoutPrefixLen()
+fmt.Println("Mask for prefix length", prefixLen, "is", networkMaskAgain)
+```
+Output:
+```
+Mask for prefix length 24 is 255.255.255.0
+```
+And we can apply that network mask to an address:
+```go
+ipAddr := ipaddr.NewIPAddressString(addrStr).GetAddress()
+masked, _ := ipAddr.Mask(mask)
+fmt.Println(ipAddr, "masked by", mask, "is", masked)
+```
+Output:
+```
+1.2.3.4 masked by 255.255.255.0 is 1.2.3.0
+```
+Or we can zero-out the host with the prefix length:
+```go
+zeroHost, _ := ipAddr.ToZeroHostLen(prefixLen.Len())
+fmt.Println(ipAddr, "with zero host for prefix length", prefixLen, "is", zeroHost)
+```
+Output:
+```
+1.2.3.4 with zero host for prefix length 24 is 1.2.3.0
+```
 
 
 &#8203;
