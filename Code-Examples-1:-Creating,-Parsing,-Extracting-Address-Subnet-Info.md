@@ -395,7 +395,8 @@ We obtain the enclosing block, the network for that mask:
 ```go
 block := addr.ToPrefixBlock()
 blockNoPrefix := block.WithoutPrefixLen()
-fmt.Println("Enclosing block is", block.String()+", without prefix length it is", blockNoPrefix)
+fmt.Println("Enclosing block is", block.String()+", without prefix length it is", 
+	blockNoPrefix)
 ```
 Output:
 ```
@@ -476,7 +477,8 @@ If you wish, you can treat such addresses as invalid, using [validation paramete
 
 IP address strings:
 ```go
-var strParams = new(addrstrparam.IPAddressStringParamsBuilder).Allow_inet_aton(false).ToParams()
+var strParams = new(addrstrparam.IPAddressStringParamsBuilder).
+	Allow_inet_aton(false).ToParams()
 
 str := "23.23.43"
 
@@ -512,7 +514,8 @@ address: 23.23.0.43
 ```
 Host names:
 ```go
-var hostParams = new(addrstrparam.HostNameParamsBuilder).GetIPAddressParamsBuilder().Allow_inet_aton(false).GetParentBuilder().ToParams()
+var hostParams = new(addrstrparam.HostNameParamsBuilder).GetIPAddressParamsBuilder().
+	Allow_inet_aton(false).GetParentBuilder().ToParams()
 
 str := "23.23.43"
 
