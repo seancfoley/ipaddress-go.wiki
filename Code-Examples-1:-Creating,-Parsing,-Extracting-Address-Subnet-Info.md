@@ -368,7 +368,7 @@ Output:
 &#8203;
 ## Apply Masks and Prefix Lengths
 
-Starting with a mask string we can convert directly to a prefix length:
+Starting with a mask string, we convert directly to a prefix length:
 ```go
 maskStr := "255.255.255.0"
 mask := ipaddr.NewIPAddressString(maskStr).GetAddress()
@@ -391,7 +391,7 @@ Output:
 ```
 1.2.3.4/255.255.255.0 parsed as 1.2.3.4/24 has prefix length 24
 ```
-We can obtain the enclosing block, the network for that mask:
+We obtain the enclosing block, the network for that mask:
 ```go
 block := addr.ToPrefixBlock()
 blockNoPrefix := block.WithoutPrefixLen()
@@ -421,7 +421,7 @@ Output:
 ```
 1.2.3.4 masked by 255.255.255.0 is 1.2.3.0
 ```
-Or we can zero-out the host with the prefix length:
+Equivalently, we can zero-out the host with the prefix length:
 ```go
 zeroHost, _ := ipAddr.ToZeroHostLen(prefixLen.Len())
 fmt.Println(ipAddr, "with zero host for prefix length", prefixLen, "is", zeroHost)
@@ -430,7 +430,7 @@ Output:
 ```
 1.2.3.4 with zero host for prefix length 24 is 1.2.3.0
 ```
-Or simply pair the prefix length with the address:
+Or we can simply pair the prefix length with the address:
 ```go
 addr = ipAddr.SetPrefixLen(prefixLen.Len())
 fmt.Println(ipAddr, "with prefix length", prefixLen, "is", addr)
