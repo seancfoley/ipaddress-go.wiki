@@ -398,6 +398,10 @@ The common prefixes, in order from largest block size to smallest:
 ## Longest Prefix Match
 We find the subnet with the longest matching prefix, which is the the smallest subnet containing an address.  First we construct a trie from the list of subnets to be matched against:
 ```go
+func add(trie *ipaddr.IPv4AddressTrie, addrStr string) {
+	trie.Add(ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4())
+}
+
 trie := ipaddr.NewIPv4AddressTrie()
 trie.GetRoot().SetAdded() // makes 0.0.0.0/0 an added node
 add(trie, "127.0.0.1")
