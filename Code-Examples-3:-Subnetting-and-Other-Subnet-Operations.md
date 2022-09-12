@@ -7,6 +7,7 @@
 * [Iteratively Break a CIDR Prefix Block into Component Blocks](#iteratively-break-a-cidr-prefix-block-into-component-blocks)
 * [Derive New Subnet from Existing CIDR Subnet](#derive-new-subnet-from-existing-cidr-subnet)
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
+* [Variable Length Subnetting](#variable-length-subnetting)
 * [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 &#8203;
@@ -384,6 +385,7 @@ prefix length increased by 3: 2001:db8:85a3::/67 with count 2305843009213693952
 after inserting additional prefix: 2001:db8:85a3:0:e000::/67 with count 2305843009213693952
 back to original 2001:db8:85a3::/64 with count 18446744073709551616
 ```
+
 &#8203;
 ## Remove Address or Subnet from Subnet
 ```go
@@ -411,6 +413,195 @@ converted to prefix blocks: [192.0.10.0/32 192.0.10.2/31 192.0.10.4/30 192.0.10.
 Removing 192.0.10.2/31 from 192.0.10.0/28 results in: [192.0.10.0/31 192.0.10.4-12/30]
 converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 ```
+
+&#8203;
+## Variable Length Subnetting
+In this example we show the code that can produce the subnetting shown in a couple of examples online, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
+
+You have a number of groups of hosts, each group to be allocated a subnet.  We will represent each host group with the `hostgroup` type, and each resulting subnet allocation with the `allocation` type:
+```go
+type hostGroup struct {
+	name  string
+	count uint
+}
+
+func (group hostGroup) String() string {
+	return fmt.Sprint(group.name, " of size ", group.count)
+}
+
+type allocation struct {
+	hostGroup
+	subnet *ipaddr.IPAddress
+}
+
+func (alloc allocation) String() string {
+	return fmt.Sprint(alloc.hostGroup, " from ", alloc.subnet)
+}
+```
+You begin with one or more CIDR blocks of adequate size for the subnetting, the `availableBlocks` list.  Throughout this list will maintain the available CIDR prefix block subnets, sorted by block size from smallest to largest.  We want the smallest in the list first because it is more efficient to try to allocate from smaller blocks first,
+using the smallest block that can fit the number of required hosts, while saving the larger blocks.  
+
+After we are done, each allocation will pair its host group with an assigned subnet, and the `availableBlocks` list will have the unused blocks that can be used for additional host groups at a future time.
+
+The host groups we will also sort by size, but by largest groups first.  We will allocate a subnet for each host group in turn.
+```go
+func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPerBlock uint) {
+	if allocs, unusedBlocks, err :=
+		tryAllocateHosts(availableBlocks, toAllocate, reservedPerBlock); err != nil {
+		fmt.Println("unable to allocate:", err)
+	} else {
+		fmt.Println("\nallocated subnets:\n", allocs)
+		fmt.Println("remaining unused blocks:\n", unusedBlocks)
+	}
+}
+
+func tryAllocateHosts(
+	availableBlocks []string,
+	toAllocate []hostGroup,
+	reservedPerBlock uint) ( // reservedPerBlock 2 to reserve network and broadcast addresses
+	allocations []allocation,
+	unused []*ipaddr.IPAddress,
+	err error) {
+	availableBlockAddrs := make([]*ipaddr.IPAddress, 0, len(availableBlocks))
+	for _, availableBlock := range availableBlocks {
+		block := ipaddr.NewIPAddressString(availableBlock).GetAddress()
+		if block == nil {
+			return nil, nil, fmt.Errorf("%s is not a valid subnet", availableBlock)
+		} else if !block.IsSinglePrefixBlock() {
+			return nil, nil, fmt.Errorf("%s is not a prefix block", availableBlock)
+		}
+		availableBlockAddrs = append(availableBlockAddrs, block)
+	}
+	allocations, unused, err = allocate(availableBlockAddrs, toAllocate, reservedPerBlock)
+	return
+}
+
+func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reservedPerBlock uint) (
+	allocated []allocation, unused []*ipaddr.IPAddress, err error) {
+
+	// sort required subnets by size, largest first
+	sort.Slice(toAllocate, func(i, j int) bool {
+		return toAllocate[i].count > toAllocate[j].count
+	})
+
+	// sort available blocks by size, largest prefix length (smallest block) first
+	sort.Slice(availableBlocks, func(i, j int) bool {
+		return availableBlocks[i].GetPrefixLen().Compare(
+			availableBlocks[j].GetPrefixLen()) > 0
+	})
+
+	allocated = make([]allocation, 0, len(toAllocate))
+	unused = availableBlocks
+	for _, group := range toAllocate { // allocate each group
+		alloc := allocation{hostGroup: group}
+		if alloc.subnet, unused, err =
+			assign(unused, group, reservedPerBlock); err != nil {
+			break
+		}
+		allocated = append(allocated, alloc)
+	}
+	return
+}
+```
+We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total or reserved addresses and required hosts.  The selected block will be partitioned so that we do not waste address space.
+```go
+func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint) (
+	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
+	for i, candidate := range availableBlocks {
+		requiredSize := new(big.Int).SetUint64(uint64(group.count + reserved))
+		if candidate.GetCount().Cmp(requiredSize) < 0 {
+			continue // candidate not big enough
+		}
+		allocated, unused := partitionAndAdjust(availableBlocks, i, candidate, group, reserved)
+		return allocated, unused, nil
+	}
+	return nil, availableBlocks, fmt.Errorf("no block big enough for " + group.String())
+}
+```
+To partitioning the selected block, we calculate the bit-length required for the required block size.  Then we iterate through the equal-sized blocks of that bit-size, keeping the first for the host group, and returning the remaining blocks for insertion back into the list of available blocks.
+```go
+func partitionAndAdjust(availableBlocks []*ipaddr.IPAddress, index int, block *ipaddr.IPAddress, 
+	group hostGroup, reserved uint) (allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
+
+	allocated, unused = partition(block, group, reserved)
+
+	// remove the partitioned block from the list
+	availableBlocks = append(availableBlocks[:index], availableBlocks[index+1:]...)
+
+	// insert unused blocks of equal size back into the list at the right index, keeping the list sorted
+	if len(unused) > 0 {
+		firstUnused := unused[0]
+		for ; index > 0; index-- {
+			if availableBlocks[index-1].GetPrefixLen().Compare(firstUnused.GetPrefixLen()) > 0 {
+				break
+			}
+		}
+		availableBlocks = append(availableBlocks[:index], append(unused, availableBlocks[index:]...)...)
+	}
+
+	return allocated, availableBlocks
+}
+
+func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
+	sizeRequired := group.count + reserved
+	bitsRequired := math.Ceil(math.Log2(float64(sizeRequired)))
+	newPrefixLen := block.GetBitCount() - ipaddr.BitCount(bitsRequired)
+	iterator := block.SetPrefixLen(newPrefixLen).PrefixBlockIterator()
+	allocated = iterator.Next()
+	for iterator.HasNext() {
+		unused = append(unused, iterator.Next())
+	}
+	return
+}
+```
+Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0`.
+```
+var adjustment uint = 2 // we do not use the network or broadcast address from each IPv4 subnet
+
+allocateHosts(
+	[]string{
+		"192.168.10.0/24",
+	},
+	[]hostGroup{
+		{"HQ LAN", 50},
+		{"BRANCH 1", 30},
+		{"BRANCH 2", 20},
+		{"WAN 1", 2},
+		{"WAN 2", 2},
+		{"WAN 3", 2},
+	},
+	adjustment)
+```
+Output:
+```
+allocated subnets:
+ [HQ LAN of size 50 from 192.168.10.0/26 BRANCH 1 of size 30 from 192.168.10.64/27 BRANCH 2 of size 20 from 192.168.10.96/27 WAN 1 of size 2 from 192.168.10.128/30 WAN 2 of size 2 from 192.168.10.132/30 WAN 3 of size 2 from 192.168.10.136/30]
+remaining unused blocks:
+ [192.168.10.140/30 192.168.10.144/30 192.168.10.148/30 192.168.10.152/30 192.168.10.156/30 192.168.10.160/30 192.168.10.164/30 192.168.10.168/30 192.168.10.172/30 192.168.10.176/30 192.168.10.180/30 192.168.10.184/30 192.168.10.188/30 192.168.10.192/26]
+```
+In the [second example from Cisco](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) we have 4 host groups (of host group sizes 60, 12, 12, and 28) to assign from the same example block `192.168.10.0`.
+```go
+allocateHosts(
+	[]string{
+		"192.168.10.0/24",
+	},
+	[]hostGroup{
+		{"Perth", 60},
+		{"Sydney", 12},
+		{"Singapore", 12},
+		{"Kuala Lumpur", 28},
+	},
+	adjustment) // same as before, 2, to reserve the network and broadcast IPv4 addresses
+```
+Output:
+```
+allocated subnets:
+ [Perth of size 60 from 192.168.10.0/26 Kuala Lumpur of size 28 from 192.168.10.64/27 Sydney of size 12 from 192.168.10.96/28 Singapore of size 12 from 192.168.10.112/28]
+remaining unused blocks:
+ [192.168.10.128/26 192.168.10.192/26]
+```
+Also note that this code works equally well with IPv6, although with IPv6 the address space is much bigger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for more efficiency is typically not as important.
+
 &#8203;
 ## From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range
 Given an address range, we can first split into a minimal list of sequential blocks.  From there, we can split them further so that no segment in the final list is neither single-valued nor full-range.  As in many examples, this code works for both IPv4 and IPv6.
@@ -542,3 +733,4 @@ Merged back to minimal sequential blocks again:
 Merged back to range again:
 [128.1.0.1 -> 191.255.255.255]
 ```
+
