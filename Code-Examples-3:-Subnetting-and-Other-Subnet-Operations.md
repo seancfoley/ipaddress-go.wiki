@@ -416,9 +416,9 @@ converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 
 &#8203;
 ## Variable Length Subnetting
-In this example we show the code that can produce the subnetting shown in a couple of examples online, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
+In this example we show the code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
 
-You have a number of groups of hosts, each group to be allocated a subnet.  We will represent each host group with the `hostgroup` type, and each resulting subnet allocation with the `allocation` type:
+We have a number of groups of hosts, each group to be allocated a subnet.  We will represent each host group with the `hostgroup` type, and each resulting subnet allocation with the `allocation` type:
 ```go
 type hostGroup struct {
 	name  string
@@ -438,12 +438,12 @@ func (alloc allocation) String() string {
 	return fmt.Sprint(alloc.hostGroup, " from ", alloc.subnet)
 }
 ```
-You begin with one or more CIDR blocks of adequate size for the subnetting, the `availableBlocks` list.  Throughout this list will maintain the available CIDR prefix block subnets, sorted by block size from smallest to largest.  We want the smallest in the list first because it is more efficient to try to allocate from smaller blocks first,
+We start with one or more CIDR blocks of adequate size for the subnetting, the `availableBlocks` list.  Throughout this list will maintain the available CIDR prefix block subnets, sorted by block size from smallest to largest.  We want the smallest in the list first because it is more efficient to try to allocate from smaller blocks first,
 using the smallest block that can fit the number of required hosts, while saving the larger blocks.  
 
-After we are done, each allocation will pair its host group with an assigned subnet, and the `availableBlocks` list will have the unused blocks that can be used for additional host groups at a future time.
+After we are done, each allocation will have an assigned CIDR block subnet for its host group, and the `availableBlocks` list will have the unused CIDR blocks that can be used for additional host groups at a future time.
 
-The host groups we will also sort by size, but by largest groups first.  We will allocate a subnet for each host group in turn.
+The host groups list is also sorted by size, but instead by largest groups first.  We will allocate a subnet for each host group in turn.
 ```go
 func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPerBlock uint) {
 	if allocs, unusedBlocks, err :=
@@ -503,7 +503,7 @@ func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reser
 	return
 }
 ```
-We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total or reserved addresses and required hosts.  The selected block will be partitioned so that we do not waste address space.
+We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of the reserved addresses per subnet and the required hosts.  The selected block will be partitioned so that we do not waste address space.
 ```go
 func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint) (
 	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
@@ -519,7 +519,7 @@ func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint)
 	return nil, availableBlocks, fmt.Errorf("no block big enough for " + group.String())
 }
 ```
-To partitioning the selected block, we calculate the bit-length required for the required block size.  Then we iterate through the equal-sized blocks of that bit-size, keeping the first for the host group, and returning the remaining blocks for insertion back into the list of available blocks.
+To partition the selected block, we calculate the bit-length required for the required block size.  Then we iterate through the equal-sized blocks of that bit-size, keeping the first for the host group, and returning the remaining blocks for insertion back into the list of available blocks.
 ```go
 func partitionAndAdjust(availableBlocks []*ipaddr.IPAddress, index int, block *ipaddr.IPAddress, 
 	group hostGroup, reserved uint) (allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
