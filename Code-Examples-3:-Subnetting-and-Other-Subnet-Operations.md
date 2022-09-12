@@ -503,7 +503,7 @@ func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reser
 	return
 }
 ```
-We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of the reserved addresses per subnet and the required hosts.  The selected block will be partitioned so that we do not waste address space.
+We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of reserved addresses and required hosts.  The selected block will be partitioned so that we do not waste address space.
 ```go
 func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint) (
 	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
