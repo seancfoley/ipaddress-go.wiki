@@ -416,7 +416,7 @@ converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 
 &#8203;
 ## Variable Length Subnetting
-In this example we show the code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
+In this example is code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
 
 We have a number of groups of hosts, each group to be allocated a subnet.  We will represent each host group with the `hostgroup` type, and each resulting subnet allocation with the `allocation` type:
 ```go
