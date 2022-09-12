@@ -512,7 +512,8 @@ func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint)
 		if candidate.GetCount().Cmp(requiredSize) < 0 {
 			continue // candidate not big enough
 		}
-		allocated, unused := partitionAndAdjust(availableBlocks, i, candidate, group, reserved)
+		allocated, unused := partitionAndAdjust(
+			availableBlocks, i, candidate, group, reserved)
 		return allocated, unused, nil
 	}
 	return nil, availableBlocks, fmt.Errorf("no block big enough for " + group.String())
@@ -528,21 +529,25 @@ func partitionAndAdjust(availableBlocks []*ipaddr.IPAddress, index int, block *i
 	// remove the partitioned block from the list
 	availableBlocks = append(availableBlocks[:index], availableBlocks[index+1:]...)
 
-	// insert unused blocks of equal size back into the list at the right index, keeping the list sorted
+	// insert unused blocks of equal size back into the list, maintaining sorted order
 	if len(unused) > 0 {
 		firstUnused := unused[0]
 		for ; index > 0; index-- {
-			if availableBlocks[index-1].GetPrefixLen().Compare(firstUnused.GetPrefixLen()) > 0 {
+			if availableBlocks[index-1].GetPrefixLen().Compare(
+				firstUnused.GetPrefixLen()) > 0 {
 				break
 			}
 		}
-		availableBlocks = append(availableBlocks[:index], append(unused, availableBlocks[index:]...)...)
+		availableBlocks = append(availableBlocks[:index],
+			append(unused, availableBlocks[index:]...)...)
 	}
 
 	return allocated, availableBlocks
 }
 
-func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
+func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
+	allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
+
 	sizeRequired := group.count + reserved
 	bitsRequired := math.Ceil(math.Log2(float64(sizeRequired)))
 	newPrefixLen := block.GetBitCount() - ipaddr.BitCount(bitsRequired)
@@ -555,7 +560,7 @@ func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (allocat
 }
 ```
 Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0`.
-```
+```go
 var adjustment uint = 2 // we do not use the network or broadcast address from each IPv4 subnet
 
 allocateHosts(
