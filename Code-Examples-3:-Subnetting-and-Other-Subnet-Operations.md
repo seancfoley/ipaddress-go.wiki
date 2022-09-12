@@ -559,7 +559,7 @@ func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
 	return
 }
 ```
-Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0`.
+Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0/24`.
 ```go
 var adjustment uint = 2 // we do not use the network or broadcast address from each IPv4 subnet
 
@@ -584,7 +584,7 @@ allocated subnets:
 remaining unused blocks:
  [192.168.10.140/30 192.168.10.144/30 192.168.10.148/30 192.168.10.152/30 192.168.10.156/30 192.168.10.160/30 192.168.10.164/30 192.168.10.168/30 192.168.10.172/30 192.168.10.176/30 192.168.10.180/30 192.168.10.184/30 192.168.10.188/30 192.168.10.192/26]
 ```
-In the [second example from Cisco](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) we have 4 host groups (of host group sizes 60, 12, 12, and 28) to assign from the same example block `192.168.10.0`.
+In the [second example from Cisco](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) we have 4 host groups (of host group sizes 60, 12, 12, and 28) to assign from the same example block `192.168.10.0/24`.
 ```go
 allocateHosts(
 	[]string{
