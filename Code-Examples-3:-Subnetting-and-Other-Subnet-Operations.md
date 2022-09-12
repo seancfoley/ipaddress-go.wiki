@@ -503,7 +503,7 @@ func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reser
 	return
 }
 ```
-We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of reserved addresses and required hosts.  The selected block will be partitioned so that we do not waste address space.
+We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of required hosts and reserved addresses.  The selected block will be partitioned so that we do not waste address space.
 ```go
 func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint) (
 	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
@@ -605,7 +605,7 @@ allocated subnets:
 remaining unused blocks:
  [192.168.10.128/26 192.168.10.192/26]
 ```
-Also note that this code works equally well with IPv6, although with IPv6 the address space is much larger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for more efficiency is typically not as important.
+Also note that this code works equally well with IPv6, although with IPv6 the address space is much larger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for efficiency is typically not as important.
 
 &#8203;
 ## From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range
