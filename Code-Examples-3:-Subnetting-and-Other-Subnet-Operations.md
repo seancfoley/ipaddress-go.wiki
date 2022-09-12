@@ -438,8 +438,8 @@ func (alloc allocation) String() string {
 	return fmt.Sprint(alloc.hostGroup, " from ", alloc.subnet)
 }
 ```
-We start with one or more CIDR blocks of adequate size for the subnetting, the `availableBlocks` list.  Throughout this list will maintain the available CIDR prefix block subnets, sorted by block size from smallest to largest.  We want the smallest in the list first because it is more efficient to try to allocate from smaller blocks first,
-using the smallest block that can fit the number of required hosts, while saving the larger blocks.  
+We start with one or more CIDR blocks of adequate size for the subnetting, the `availableBlocks` list.  Throughout, the `availableBlocks` list will maintain the list of available CIDR prefix block subnets, sorted by block size from smallest to largest.  We want the smallest in the list first because it is more efficient to try to allocate from smaller blocks first,
+using the smallest block that can fit the number of required hosts.  
 
 After we are done, each allocation will have an assigned CIDR block subnet for its host group, and the `availableBlocks` list will have the unused CIDR blocks that can be used for additional host groups at a future time.
 
