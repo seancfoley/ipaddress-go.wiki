@@ -605,7 +605,7 @@ allocated subnets:
 remaining unused blocks:
  [192.168.10.128/26 192.168.10.192/26]
 ```
-Also note that this code works equally well with IPv6, although with IPv6 the address space is much bigger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for more efficiency is typically not as important.
+Also note that this code works equally well with IPv6, although with IPv6 the address space is much larger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for more efficiency is typically not as important.
 
 &#8203;
 ## From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range
