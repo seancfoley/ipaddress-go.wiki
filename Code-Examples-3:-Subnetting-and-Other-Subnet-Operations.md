@@ -512,39 +512,22 @@ func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint)
 		if candidate.GetCount().Cmp(requiredSize) < 0 {
 			continue // candidate not big enough
 		}
-		allocated, unused := partitionAndAdjust(
-			availableBlocks, i, candidate, group, reserved)
-		return allocated, unused, nil
+		// use the candidate for the allocation
+		allocated, unused := partition(candidate, group, reserved)
+
+		// remove the partitioned block from the list
+		availableBlocks = append(availableBlocks[:i], availableBlocks[i+1:]...)
+
+		// insert unused blocks of equal size back into the list, maintaining sorted order
+		availableBlocks = insertUnused(availableBlocks, unused, i)
+
+		return allocated, availableBlocks, nil
 	}
-	return nil, availableBlocks, fmt.Errorf("no block big enough for " + group.String())
+	return nil, availableBlocks, fmt.Errorf("no block big enough for %s", group)
 }
 ```
 To partition the selected block, we calculate the bit-length required for the required block size.  Then we iterate through the equal-sized blocks of that bit-size, keeping the first for the host group, and returning the remaining blocks for insertion back into the list of available blocks.
 ```go
-func partitionAndAdjust(availableBlocks []*ipaddr.IPAddress, index int, block *ipaddr.IPAddress, 
-	group hostGroup, reserved uint) (allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
-
-	allocated, unused = partition(block, group, reserved)
-
-	// remove the partitioned block from the list
-	availableBlocks = append(availableBlocks[:index], availableBlocks[index+1:]...)
-
-	// insert unused blocks of equal size back into the list, maintaining sorted order
-	if len(unused) > 0 {
-		firstUnused := unused[0]
-		for ; index > 0; index-- {
-			if availableBlocks[index-1].GetPrefixLen().Compare(
-				firstUnused.GetPrefixLen()) > 0 {
-				break
-			}
-		}
-		availableBlocks = append(availableBlocks[:index],
-			append(unused, availableBlocks[index:]...)...)
-	}
-
-	return allocated, availableBlocks
-}
-
 func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
 	allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
 
@@ -557,6 +540,21 @@ func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
 		unused = append(unused, iterator.Next())
 	}
 	return
+}
+
+func insertUnused(availableBlocks, unused []*ipaddr.IPAddress, index int) []*ipaddr.IPAddress {
+	if len(unused) > 0 {
+		firstUnused := unused[0]
+		for ; index > 0; index-- {
+			if availableBlocks[index-1].GetPrefixLen().Compare(
+				firstUnused.GetPrefixLen()) > 0 {
+				break
+			}
+		}
+		availableBlocks = append(availableBlocks[:index],
+			append(unused, availableBlocks[index:]...)...)
+	}
+	return availableBlocks
 }
 ```
 Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0/24`.
