@@ -446,34 +446,21 @@ After we are done, each allocation will have an assigned CIDR block subnet for i
 The host groups list is also sorted by size, but instead by largest groups first.  We will allocate a subnet for each host group in turn.
 ```go
 func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPerBlock uint) {
-	if allocs, unusedBlocks, err :=
-		tryAllocateHosts(availableBlocks, toAllocate, reservedPerBlock); err != nil {
-		fmt.Println("unable to allocate:", err)
-	} else {
-		fmt.Println("\nallocated subnets:\n", allocs)
-		fmt.Println("remaining unused blocks:\n", unusedBlocks)
-	}
-}
-
-func tryAllocateHosts(
-	availableBlocks []string,
-	toAllocate []hostGroup,
-	reservedPerBlock uint) ( // reservedPerBlock 2 to reserve network and broadcast addresses
-	allocations []allocation,
-	unused []*ipaddr.IPAddress,
-	err error) {
 	availableBlockAddrs := make([]*ipaddr.IPAddress, 0, len(availableBlocks))
 	for _, availableBlock := range availableBlocks {
 		block := ipaddr.NewIPAddressString(availableBlock).GetAddress()
-		if block == nil {
-			return nil, nil, fmt.Errorf("%s is not a valid subnet", availableBlock)
-		} else if !block.IsSinglePrefixBlock() {
-			return nil, nil, fmt.Errorf("%s is not a prefix block", availableBlock)
+		if block == nil || !block.IsSinglePrefixBlock() {
+			fmt.Printf("%s is not a valid prefix block subnet\n", availableBlock)
+			continue
 		}
 		availableBlockAddrs = append(availableBlockAddrs, block)
 	}
-	allocations, unused, err = allocate(availableBlockAddrs, toAllocate, reservedPerBlock)
-	return
+	if allocs, unusedBlocks, err :=
+		allocate(availableBlockAddrs, toAllocate, reservedPerBlock); err != nil {
+		fmt.Println("unable to allocate:", err)
+	} else {
+		fmt.Println("\nallocated subnets:\n", allocs, "\nremaining unused blocks:\n", unusedBlocks)
+	}
 }
 
 func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reservedPerBlock uint) (
@@ -533,11 +520,16 @@ func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
 
 	sizeRequired := group.count + reserved
 	bitsRequired := math.Ceil(math.Log2(float64(sizeRequired)))
-	newPrefixLen := block.GetBitCount() - ipaddr.BitCount(bitsRequired)
-	iterator := block.SetPrefixLen(newPrefixLen).PrefixBlockIterator()
-	allocated = iterator.Next()
-	for iterator.HasNext() {
-		unused = append(unused, iterator.Next())
+	newPrefixBitCount := block.GetBitCount() - ipaddr.BitCount(bitsRequired)
+	newPrefixLen := ipaddr.PrefixBitCount(newPrefixBitCount)
+	if !block.GetPrefixLen().Equal(&newPrefixLen) {
+		iterator := block.SetPrefixLen(newPrefixBitCount).PrefixBlockIterator()
+		allocated = iterator.Next()
+		for iterator.HasNext() {
+			unused = append(unused, iterator.Next())
+		}
+	} else {
+		allocated = block
 	}
 	return
 }
@@ -547,7 +539,7 @@ func insertUnused(availableBlocks, unused []*ipaddr.IPAddress, index int) []*ipa
 		firstUnused := unused[0]
 		for ; index > 0; index-- {
 			if availableBlocks[index-1].GetPrefixLen().Compare(
-				firstUnused.GetPrefixLen()) > 0 {
+				firstUnused.GetPrefixLen()) >= 0 {
 				break
 			}
 		}
