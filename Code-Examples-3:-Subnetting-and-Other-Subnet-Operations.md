@@ -459,7 +459,8 @@ func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPer
 		allocate(availableBlockAddrs, toAllocate, reservedPerBlock); err != nil {
 		fmt.Println("unable to allocate:", err)
 	} else {
-		fmt.Println("\nallocated subnets:\n", allocs, "\nremaining unused blocks:\n", unusedBlocks)
+		fmt.Println("\nallocated subnets:\n", allocs,
+			"\nremaining unused blocks:\n", unusedBlocks)
 	}
 }
 
