@@ -449,12 +449,15 @@ After we are done, each allocation will have an assigned CIDR block subnet for i
 
 The host groups list is also sorted by size, but instead by largest groups first.  We will allocate a subnet for each host group in turn.
 ```go
-func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPerBlock uint) {
+func allocateHosts(availableBlocks []string, toAllocate []hostGroup, 
+	reservedPerBlock uint) {
+
 	availableBlockAddrs := make([]*ipaddr.IPAddress, 0, len(availableBlocks))
 	for _, availableBlock := range availableBlocks {
 		block := ipaddr.NewIPAddressString(availableBlock).GetAddress()
 		if block == nil || !block.IsSinglePrefixBlock() {
-			fmt.Printf("%s is not a valid prefix block subnet\n", availableBlock)
+			fmt.Printf("%s is not a valid prefix block subnet\n",
+				availableBlock)
 			continue
 		}
 		availableBlockAddrs = append(availableBlockAddrs, block)
@@ -468,7 +471,10 @@ func allocateHosts(availableBlocks []string, toAllocate []hostGroup, reservedPer
 	}
 }
 
-func allocate(availableBlocks []*ipaddr.IPAddress, toAllocate []hostGroup, reservedPerBlock uint) (
+func allocate(
+	availableBlocks []*ipaddr.IPAddress,
+	toAllocate []hostGroup,
+	reservedPerBlock uint) (
 	allocated []allocation, unused []*ipaddr.IPAddress, err error) {
 
 	// sort required subnets by size, largest first
