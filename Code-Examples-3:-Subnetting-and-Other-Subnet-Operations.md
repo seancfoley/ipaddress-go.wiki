@@ -96,7 +96,8 @@ func iterateEdges(subnet *ipaddr.IPAddress, edgeCount int) {
 		// print low boundary addresses
 		lower := subnet.GetLower()
 		for increment := 0; increment < edgeCount; increment++ {
-			fmt.Printf("%d: %v\n", increment+1, lower.Increment(int64(increment)))
+			fmt.Printf("%d: %v\n",
+				increment+1, lower.Increment(int64(increment)))
 		}
 		fmt.Println("skipping...")
 		// print high boundary addresses
