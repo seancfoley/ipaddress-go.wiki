@@ -503,7 +503,10 @@ func allocate(
 ```
 We iterate through the available blocks until we find one large enough, a subnet whose address count matches or exceeds the required number.  Each subnet may have a number of reserved addresses, which for IPv4 may include the network and broadcast addresses, so the subnet size must match or exceed the total of required hosts and reserved addresses.  The selected block will be partitioned so that we do not waste address space.
 ```go
-func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint) (
+func assign(
+	availableBlocks []*ipaddr.IPAddress,
+	group hostGroup,
+	reserved uint) (
 	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
 	for i, candidate := range availableBlocks {
 		requiredSize := new(big.Int).SetUint64(uint64(group.count + reserved))
@@ -516,7 +519,7 @@ func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint)
 		// remove the partitioned block from the list
 		availableBlocks = append(availableBlocks[:i], availableBlocks[i+1:]...)
 
-		// insert unused blocks of equal size back into the list, maintaining sorted order
+		// insert equal-sized unused blocks into list, maintaining sort order
 		availableBlocks = insertUnused(availableBlocks, unused, i)
 
 		return allocated, availableBlocks, nil
@@ -526,7 +529,10 @@ func assign(availableBlocks []*ipaddr.IPAddress, group hostGroup, reserved uint)
 ```
 To partition the selected block, we calculate the prefix bit-length for the required block size.  Then we iterate through the equal-sized blocks of that prefix length, keeping the first for the host group, and returning the remaining blocks for insertion back into the list of available blocks.
 ```go
-func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
+func partition(
+	block *ipaddr.IPAddress,
+	group hostGroup,
+	reserved uint) (
 	allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
 
 	sizeRequired := group.count + reserved
@@ -545,7 +551,11 @@ func partition(block *ipaddr.IPAddress, group hostGroup, reserved uint) (
 	return
 }
 
-func insertUnused(availableBlocks, unused []*ipaddr.IPAddress, index int) []*ipaddr.IPAddress {
+func insertUnused(
+	availableBlocks,
+	unused []*ipaddr.IPAddress,
+	index int) []*ipaddr.IPAddress {
+
 	if len(unused) > 0 {
 		firstUnused := unused[0]
 		for ; index > 0; index-- {
@@ -562,7 +572,7 @@ func insertUnused(availableBlocks, unused []*ipaddr.IPAddress, index int) []*ipa
 ```
 Now we are ready to run the code with a couple of examples.  In the [first example from Study-CCNA.com](https://study-ccna.com/variable-length-subnet-mask-vlsm/) we have 5 host groups (of host group sizes 50, 30, 20, 2, 2, and 2) to assign from the single block `192.168.10.0/24`.
 ```go
-var adjustment uint = 2 // we do not use the network or broadcast address from each IPv4 subnet
+var adjustment uint = 2 // reserve the network and broadcast address in each IPv4 subnet
 
 allocateHosts(
 	[]string{
