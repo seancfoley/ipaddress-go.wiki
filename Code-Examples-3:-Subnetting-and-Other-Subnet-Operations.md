@@ -607,7 +607,7 @@ allocateHosts(
 		{"Singapore", 12},
 		{"Kuala Lumpur", 28},
 	},
-	adjustment) // same as before, 2, to reserve the network and broadcast IPv4 addresses
+	adjustment) // reserve the network and broadcast addresses
 ```
 Output:
 ```
