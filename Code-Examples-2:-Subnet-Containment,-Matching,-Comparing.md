@@ -37,7 +37,8 @@ contains("1-2::/64", "2::")
 contains("bla", "foo")
 
 func contains(network, address string) {
-	one, two := ipaddr.NewIPAddressString(network), ipaddr.NewIPAddressString(address)
+	one, two := ipaddr.NewIPAddressString(network), 
+		ipaddr.NewIPAddressString(address)
 	fmt.Printf("%v contains %v %v\n", one, two, one.Contains(two))
 }
 ```
@@ -69,10 +70,12 @@ contains(prefixedAddrStr, addrStr)
 enclosingBlockContains(prefixedAddrStr, addrStr)
 
 func enclosingBlockContains(network, address string) {
-	one, two := ipaddr.NewIPAddressString(network), ipaddr.NewIPAddressString(address)
+	one, two := ipaddr.NewIPAddressString(network),
+		ipaddr.NewIPAddressString(address)
 	oneAddr := one.GetAddress().ToPrefixBlock()
 	twoAddr := two.GetAddress()
-	fmt.Printf("%v block %v contains %v %v\n", one, oneAddr, twoAddr, oneAddr.Contains(twoAddr))
+	fmt.Printf("%v block %v contains %v %v\n",
+		one, oneAddr, twoAddr, oneAddr.Contains(twoAddr))
 }
 ```
 Output:
@@ -96,8 +99,10 @@ contains(prefixedAddrStr, addrStr)
 prefixContains(prefixedAddrStr, addrStr)
 
 func prefixContains(network, address string) {
-	one, two := ipaddr.NewIPAddressString(network), ipaddr.NewIPAddressString(address)
-	fmt.Printf("%v prefix contains %v %v\n", one, two, one.PrefixContains(two))
+	one, two := ipaddr.NewIPAddressString(network),
+		ipaddr.NewIPAddressString(address)
+	fmt.Printf("%v prefix contains %v %v\n",
+		one, two, one.PrefixContains(two))
 }
 ```
 Output:
@@ -116,7 +121,8 @@ func rng(lowerStr, upperStr, str string) {
 	upper := ipaddr.NewIPAddressString(upperStr).GetAddress()
 	addr := ipaddr.NewIPAddressString(str).GetAddress()
 	rng := lower.SpanWithRange(upper)
-	fmt.Printf("%v contains %v %v\n", rng, addr, rng.Contains(addr))
+	fmt.Printf("%v contains %v %v\n",
+		rng, addr, rng.Contains(addr))
 }
 
 rng("192.200.0.0", "192.255.0.0", "192.200.3.0")
@@ -150,7 +156,8 @@ var ipv4AddrStrs = []string{
 	"62.109.11.226"}
 addresses := make([]*ipaddr.IPv4Address, 0, len(ipv4AddrStrs))
 for _, str := range ipv4AddrStrs {
-	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
+	addresses = append(addresses, 
+		ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
 }
 ```
 For this example, the CIDR prefix blocks will be /24 block of every address.  We construct a trie, adding those blocks to it:
@@ -445,7 +452,8 @@ longPrefMatch(trie, "8.9.8.14")
 func longPrefMatch(trie *ipaddr.IPv4AddressTrie, addrStr string) {
 	addr := ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4()
 	result := trie.LongestPrefixMatch(addr)
-	fmt.Println("Longest prefix match for " + addr.String() + " is " + result.String())
+	fmt.Println("Longest prefix match for " + addr.String() +
+		" is " + result.String())
 
 	path := trie.ElementsContaining(addr)
 	fmt.Println("All matching prefixes: " + path.String())
@@ -505,7 +513,8 @@ var ipv6AddrStrs = []string{
 }
 addresses := make([]*ipaddr.IPv6Address, 0, len(ipv6AddrStrs))
 for _, str := range ipv6AddrStrs {
-	addresses = append(addresses, ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
+	addresses = append(addresses,
+		ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
 }
 ```
 The arbitrary address range we choose for the example is 2610:: to 2a08::, so we will now show how to find the addresses within that range.
@@ -549,7 +558,8 @@ addressTrie := ipaddr.IPv6AddressTrie{}
 for _, addr := range addresses {
 	addressTrie.Add(addr)
 }
-fmt.Printf("\nThere are %d unique addresses in the trie:\n%v\n", addressTrie.Size(), addressTrie)	
+fmt.Printf("\nThere are %d unique addresses in the trie:\n%v\n",
+	addressTrie.Size(), addressTrie)	
 ```
 Output:
 ```
@@ -791,7 +801,7 @@ for _, str := range ipv6BlockStrs {
 ```
 Our example block to check for intersection is 2001:4800:7825:103:be76:4000::/84
 ```go
-candidate := ipaddr.NewIPAddressString("2001:4800:7825:103:be76:4000::/84").GetAddress()		
+candidate := ipaddr.NewIPAddressString("2001:4800:7825:103:be76:4000::/84").GetAddress()	
 ```
 One way is to simply iterate through the ranges:
 ```go
@@ -888,8 +898,9 @@ for _, block := range blocks {
 	containingPath := ipv4Trie.ElementsContaining(block.ToAddressBase())
 	containedBlocks := ipv4Trie.ElementsContainedBy(block.ToAddressBase())
 
-	// We must map these intersecting blocks back to their original ranges.
-	for containingNode := containingPath.ShortestPrefixMatch(); containingNode != nil; containingNode = containingNode.Next() {
+	// map the intersecting blocks back to their original ranges
+	containingNode := containingPath.ShortestPrefixMatch()
+	for ; containingNode != nil; containingNode = containingNode.Next() {
 		ranges := containingNode.GetValue().([]*ipaddr.IPAddressSeqRange)
 		for _, rng := range ranges {
 			intersectingRanges.Add(rng)
@@ -1030,11 +1041,13 @@ Firstly, we create some addresses using address strings from previous examples:
 ```go
 ipv6Addrs := make([]*ipaddr.IPv6Address, 0, len(ipv6AddrStrs))
 for _, str := range ipv6AddrStrs {
-	ipv6Addrs = append(ipv6Addrs, ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
+	ipv6Addrs = append(ipv6Addrs,
+		ipaddr.NewIPAddressString(str).GetAddress().ToIPv6())
 }
 ipv4Addrs := make([]*ipaddr.IPv4Address, 0, len(ipv4AddrStrs))
 for _, str := range ipv4AddrStrs {
-	ipv4Addrs = append(ipv4Addrs, ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
+	ipv4Addrs = append(ipv4Addrs,
+		ipaddr.NewIPAddressString(str).GetAddress().ToIPv4())
 }
 ```
 We create some sequential ranges from those addresses:
@@ -1196,8 +1209,10 @@ set is: [2001:4860:4860::8888 2620:fe::fe 2620:fe::9 2606:4700:4700::1111 2a0d:2
 ```
 Trying it out:
 ```go
-ipv6Addr1 := ipaddr.NewIPAddressString("ffff::aaaa").GetAddress().ToIPv6()
-ipv6Addr2 := ipaddr.NewIPAddressString("2001:4801:7825:103:be76:4eff:fe10:2e49").GetAddress().ToIPv6()
+ipv6Addr1 := ipaddr.NewIPAddressString(
+	"ffff::aaaa").GetAddress().ToIPv6()
+ipv6Addr2 := ipaddr.NewIPAddressString(
+	"2001:4801:7825:103:be76:4eff:fe10:2e49").GetAddress().ToIPv6()
 fmt.Println("set contains", ipv6Addr1, ipv6Set.Contains(ipv6Addr1))
 fmt.Println("set contains", ipv6Addr2, ipv6Set.Contains(ipv6Addr2))
 ```
@@ -1273,8 +1288,8 @@ func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange)
 	return
 }
 
-func (set IPAddressSeqRangeSet) Contains(rng *ipaddr.IPAddressSeqRange) (contains bool) {
-	_, contains = set.elements[*rng.ToKey()]
-	return
+func (set IPAddressSeqRangeSet) Contains(rng *ipaddr.IPAddressSeqRange) bool {
+	_, contains := set.elements[*rng.ToKey()]
+	return contains
 }
 ```
