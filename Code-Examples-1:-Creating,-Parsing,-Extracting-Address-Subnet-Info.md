@@ -545,7 +545,8 @@ You can also be more specific, using [allow_inet_aton_joined_segments](https://p
 
 The allowSingleSegment parameter also applies to IPv6, for which 32 hex characters can be parsed an an IPv6 address.
 ```go
-strParams := new(addrstrparam.IPAddressStringParamsBuilder).AllowSingleSegment(false).ToParams()
+strParams := new(addrstrparam.IPAddressStringParamsBuilder).
+	AllowSingleSegment(false).ToParams()
 
 str := "aaaabbbbccccddddeeeeffffaaaabbbb"
 
