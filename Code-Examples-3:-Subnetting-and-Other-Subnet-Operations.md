@@ -508,8 +508,9 @@ func assign(
 	group hostGroup,
 	reserved uint) (
 	*ipaddr.IPAddress, []*ipaddr.IPAddress, error) {
+
+	requiredSize := new(big.Int).SetUint64(uint64(group.count + reserved))
 	for i, candidate := range availableBlocks {
-		requiredSize := new(big.Int).SetUint64(uint64(group.count + reserved))
 		if candidate.GetCount().Cmp(requiredSize) < 0 {
 			continue // candidate not big enough
 		}
