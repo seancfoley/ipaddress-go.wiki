@@ -477,7 +477,7 @@ func allocate(
 	reservedPerBlock uint) (
 	allocated []allocation, unused []*ipaddr.IPAddress, err error) {
 
-	// sort required subnets by size, largest first
+	// sort requests by size, largest first
 	sort.Slice(toAllocate, func(i, j int) bool {
 		return toAllocate[i].count > toAllocate[j].count
 	})
