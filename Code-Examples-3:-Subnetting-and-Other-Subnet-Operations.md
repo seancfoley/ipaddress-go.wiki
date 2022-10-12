@@ -23,7 +23,7 @@ func show(subnetStr string) {
 func iterateAll(subnet *ipaddr.IPAddress, edgeCount int) {
 	count := subnet.GetCount()
 	bigEdge := new(big.Int).SetInt64(int64(edgeCount))
-	currCount := count
+	currCount := new(big.Int).Set(count)
 	i := 0
 	iterator := subnet.Iterator()
 	for iterator.HasNext() {
