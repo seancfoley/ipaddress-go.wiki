@@ -4,5 +4,6 @@
 
 This is a list of some of the users of this library:
 * [Antrea](https://antrea.io/) nephe
-* [SAP](https://www.sap.com/index.html)
 * [Gravitl](https://company.gravitl.com/)
+* [Netcracker](https://www.netcracker.com/)
+* [SAP](https://www.sap.com/index.html)
