@@ -58,9 +58,9 @@ You can use `WithoutPrefixLen` to remove the prefix length from all iterated add
 subnet := ipaddr.NewIPAddressString("1.186.0.1/15").GetAddress().
 	ToPrefixBlock().WithoutPrefixLen()
 iterator := subnet.Iterator()
-int listNum = 4;
-for(int i = 0; i < listNum && iterator.hasNext(); i++) {
-	System.out.println(iterator.next());
+listNum := 4 
+for i := 0; i < listNum && iterator.HasNext(); i++ {
+	fmt.Println(iterator.Next())
 }
 count := subnet.GetCount()
 fmt.Println(count.Sub(count, big.NewInt(int64(listNum))), "more addresses...")
