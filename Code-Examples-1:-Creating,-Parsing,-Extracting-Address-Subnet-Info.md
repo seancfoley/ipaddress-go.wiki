@@ -98,7 +98,7 @@ The same convention applies to IPv6 in this library.  In fact, with IPv6, the ad
 If you wish to see the network and host bits, use the method `ToBinaryString()`
 
 ### *To get just the single address*
-**Use GetLower()**
+**Use GetLower**
 ```go
 parseAddress("1.2.0.0/16")
 parseAddress("1.2.3.4/16")
@@ -113,7 +113,7 @@ Output:
     count of 1.2.0.0/16 is 1
     count of 1.2.3.4/16 is 1
 
-**Or use ToZeroHost()**
+**Or use ToZeroHost**
 ```go
 parseAddressHost("1.2.0.0/16")
 parseAddressHost("1.2.3.4/16")
@@ -150,7 +150,7 @@ Output:
     count of 1.2.3.4/16 is 1
 
 ### *To get just the prefix-block subnet*
-**Use ToPrefixBlock()**
+**Use ToPrefixBlock**
 ```go
 parseSubnet("1.2.0.0/16")
 parseSubnet("1.2.3.4/16")
@@ -231,8 +231,11 @@ if err != nil || err2 != nil || err3 != nil {
 	// handle improperly formatted host name or address string
 }
 // use socket addresses
-_, _, _ = address, address2, address3
-fmt.Printf("%v %v %v\n", address, address2, address3)
+fmt.Println(address, address2, address3)
+```
+Output:
+```
+[a:b:c:d:e:f:a:b]:8080 1.2.3.4:8080 140.82.114.4:8080
 ```
 
 &#8203;
