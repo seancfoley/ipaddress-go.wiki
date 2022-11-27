@@ -141,7 +141,7 @@ Output:
 
 &#8203;
 ## Select CIDR Prefix Block Subnets Containing an Address
-Suppose we had some CIDR prefix blocks, and we wanted to know which ones contained a specific address.  The [address trie data structure](https://seancfoley.github.io/IPAddress/IPAddress/apidocs/inet/ipaddr/format/util/AddressTrie.html) allows for containment or equality checks with many prefix block subnets or addresses at once in constant time.
+Suppose we had some CIDR prefix blocks, and we wanted to know which ones contained a specific address.  The [address trie data structure](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie) allows for containment or equality checks with many prefix block subnets or addresses at once in constant time.
 
 Starting with an array of address strings, we convert to a list of address objects.
 ```go
@@ -709,23 +709,23 @@ range 10 88.250.248.235 -> 212.74.202.30 contains 88.255.1.1
 ```
 The following is an alternative algorithm using a trie.  Each search is a constant time operation O(1).  Building the trie is O(n).  So this is best for cases where you may be doing multiple searches to find the containing ranges, and the list of ranges is fixed, or is not changing much.
 
-We convert each range to spanning blocks that can be added to an associative address trie, and map each block to the original range.
+We convert each range to spanning blocks that can be added to an associative address trie, and map each block to its originating range.
 ```go
-ipv4Trie := ipaddr.AssociativeAddressTrie{}
+ipv4Trie := ipaddr.AssociativeTrie[*ipaddr.IPv4Address, []*ipaddr.IPAddressSeqRange]{}
 for _, rng := range ipRanges {
-    blocks := rng.SpanWithPrefixBlocks()
-    for _, block := range blocks {
-        ipv4Trie.Remap(block.ToAddressBase(), 
-            func(existing ipaddr.NodeValue) ipaddr.NodeValue {
-                // make the node point to the original range(s)
-                if existing == nil {
-                    return []*ipaddr.IPAddressSeqRange{rng}
-                } else {
-                    return append(existing.([]*ipaddr.IPAddressSeqRange), rng)
-                }
-            })
-    }
+	blocks := rng.SpanWithPrefixBlocks()
+	for _, block := range blocks {
+		ipv4Trie.Remap(block.ToIPv4(), 
+			func(existing []*ipaddr.IPAddressSeqRange, found bool) (mapped []*ipaddr.IPAddressSeqRange, mapIt bool) {
+				if !found {
+					return []*ipaddr.IPAddressSeqRange{rng}, true
+				} else {
+					return append(existing, rng), true
+				}
+			})
+	}
 }
+
 fmt.Printf("The trie has %d blocks\n", ipv4Trie.Size())
 //print the trie with: fmt.Println(ipv4Trie)
 ```
@@ -733,11 +733,11 @@ We look up the trie elements containing the address `88.255.1.1`.  This is a con
 
 From each containing block trie element, we get the associated ranges:
 ```go
-triePath := ipv4Trie.ElementsContaining(addrToCheck.ToAddressBase())
+triePath := ipv4Trie.ElementsContaining(addrToCheck.ToIPv4())
 var result []*ipaddr.IPAddressSeqRange
 triePathNode := triePath.ShortestPrefixMatch()
 for triePathNode != nil {
-	ranges := triePathNode.GetValue().([]*ipaddr.IPAddressSeqRange)
+	ranges := triePathNode.GetValue()
 	result = append(result, ranges...)
 	triePathNode = triePathNode.Next()
 }
