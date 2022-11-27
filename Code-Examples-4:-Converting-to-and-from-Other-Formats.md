@@ -1,10 +1,10 @@
-* [Convert to Binary String](#convert-to-binary-string)  
+* [Convert to/from Binary String from/to IP Address](#convert-tofrom-binary-string-fromto-ip-address)  
 * [Convert to/from IPv6 Address from/to MAC Address](#convert-tofrom-ipv6-address-fromto-mac-address)  
 * [Convert to/from IPv4 Address from/to IPv6 Address](#convert-tofrom-ipv4-address-fromto-ipv6-address)
 * [Write/Read Addresses to/from Byte Buffer in Native Byte Order](#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
 
 &#8203;
-## Convert to Binary String
+## Convert to/from Binary String from/to IP Address 
 ```go
 str := "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
 addrStr := ipaddr.NewIPAddressString(str)
@@ -15,6 +15,30 @@ fmt.Println(binaryStr)
 Output:
 ```	
 00100000000000010000110110111000100001011010001100000000000000000000000000000000100010100010111000000011011100000111001100110100
+```
+Parse it as binary:
+```go
+addrStr = ipaddr.NewIPAddressString(binaryStr)
+addr = addrStr.GetAddress()
+```
+You can preserve the segments when printing:
+```go
+binaryStr = addr.ToSegmentedBinaryString()
+fmt.Println(binaryStr)
+```
+Output:
+```
+0b0010000000000001:0b0000110110111000:0b1000010110100011:0b0000000000000000:0b0000000000000000:0b1000101000101110:0b0000001101110000:0b0111001100110100
+```
+ Parse it as binary segments:
+```go
+addrStr = ipaddr.NewIPAddressString(binaryStr)
+addr = addrStr.GetAddress()
+fmt.Println(addr)
+```
+Output:
+```
+2001:db8:85a3::8a2e:370:7334
 ```
 &#8203;
 
