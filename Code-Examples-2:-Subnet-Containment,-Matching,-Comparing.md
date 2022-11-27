@@ -716,7 +716,9 @@ for _, rng := range ipRanges {
 	blocks := rng.SpanWithPrefixBlocks()
 	for _, block := range blocks {
 		ipv4Trie.Remap(block.ToIPv4(), 
-			func(existing []*ipaddr.IPAddressSeqRange, found bool) (mapped []*ipaddr.IPAddressSeqRange, mapIt bool) {
+			func(existing []*ipaddr.IPAddressSeqRange, found bool) (
+				mapped []*ipaddr.IPAddressSeqRange, mapIt bool) {
+
 				if !found {
 					return []*ipaddr.IPAddressSeqRange{rng}, true
 				} else {
