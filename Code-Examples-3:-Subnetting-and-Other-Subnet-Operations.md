@@ -631,6 +631,39 @@ remaining unused blocks:
 Also note that this code works equally well with IPv6, although with IPv6 the address space is much larger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for efficiency is typically not as important with IPv6.
 
 &#8203;
+## Auto Subnetting
+
+The previous example illustrates variable-length subnetting that can be customized as desired.
+
+However, the algorithm outlined in that example is frequently suitable without any customization.  If no further customization is required, you can simply use the PrefixBlockAllocator, which follows the same algorithm.
+
+```go
+alloc([]string{"192.168.10.0/24"}, 30, 20, 2, 2, 2)
+
+func alloc(blockStrs []string, blockSizes ...uint64) {
+	blocks := make([]*ipaddr.IPAddress, len(blockStrs))
+	for i, str := range blockStrs {
+		blocks[i] = ipaddr.NewIPAddressString(str).GetAddress()
+	}
+	var allocator ipaddr.PrefixBlockAllocator[*ipaddr.IPAddress]
+	allocator.AddAvailable(blocks...)
+	allocator.SetReserved(2) // 2 reserved per block
+	allocatedBlocks := allocator.AllocateSizes(blockSizes...)
+	for i, allocated := range allocatedBlocks {
+		fmt.Println(i+1, allocated)
+	}
+}
+```
+Output:
+```
+1 192.168.10.0/27 for 30 hosts and 2 reserved addresses
+2 192.168.10.32/27 for 20 hosts and 2 reserved addresses
+3 192.168.10.64/30 for 2 hosts and 2 reserved addresses
+4 192.168.10.68/30 for 2 hosts and 2 reserved addresses
+5 192.168.10.72/30 for 2 hosts and 2 reserved addresses
+```
+
+&#8203;
 ## From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range
 Given an address range, we can first split into a minimal list of sequential blocks.  From there, we can split them further so that no segment in the final list is neither single-valued nor full-range.  As in many examples, this code works for both IPv4 and IPv6.
 ```go
