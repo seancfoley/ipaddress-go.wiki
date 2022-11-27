@@ -44,7 +44,7 @@ Subnetting and Other Subnet Operations
 
 Converting to/from Other Formats
 
-* [Convert to Binary String](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-to-binary-string)  
+* [Convert to/from Binary String from/to IP Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-binary-string-fromto-ip-address)  
 * [Convert to/from IPv6 Address from/to MAC Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv6-address-fromto-mac-address)  
 * [Convert to/from IPv4 Address from/to IPv6 Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv4-address-fromto-ipv6-address)
 * [Write/Read Addresses to/from Byte Buffer in Native Byte Order](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
