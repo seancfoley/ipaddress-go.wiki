@@ -8,6 +8,7 @@
 * [Derive New Subnet from Existing CIDR Subnet](#derive-new-subnet-from-existing-cidr-subnet)
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
 * [Variable Length Subnetting](#variable-length-subnetting)
+* [Automatic Subnetting](#automatic-subnetting)
 * [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 &#8203;
@@ -631,7 +632,7 @@ remaining unused blocks:
 Also note that this code works equally well with IPv6, although with IPv6 the address space is much larger, and thus splitting up the blocks efficiently may result in a large number of unused blocks.  Using variable length prefixes for efficiency is typically not as important with IPv6.
 
 &#8203;
-## Auto Subnetting
+## Automatic Subnetting
 
 The previous example illustrates variable-length subnetting that can be customized as desired.
 
