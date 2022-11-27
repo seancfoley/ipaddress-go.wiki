@@ -892,17 +892,17 @@ To use the trie we must also split the candidate range into spanning blocks:
 ```go
 blocks := candidateRange.SpanWithPrefixBlocks()
 ```		
-For each such block we check for intersecting blocks in the trie.  We use a set type IPAddressSeqRangeSet which will be defined in a further [example](#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps).
+For each such block we check for intersecting blocks in the trie.  We use a set type `IPAddressSeqRangeSet` which will be defined in a further [example](#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps).
 ```go
 intersectingRanges = IPAddressSeqRangeSet{make(map[ipaddr.IPAddressSeqRangeKey]struct{})}
 for _, block := range blocks {
-	containingPath := ipv4Trie.ElementsContaining(block.ToAddressBase())
-	containedBlocks := ipv4Trie.ElementsContainedBy(block.ToAddressBase())
+	containingPath := ipv4Trie.ElementsContaining(block.ToIPv4())
+	containedBlocks := ipv4Trie.ElementsContainedBy(block.ToIPv4())
 
 	// map the intersecting blocks back to their original ranges
 	containingNode := containingPath.ShortestPrefixMatch()
 	for ; containingNode != nil; containingNode = containingNode.Next() {
-		ranges := containingNode.GetValue().([]*ipaddr.IPAddressSeqRange)
+		ranges := containingNode.GetValue()
 		for _, rng := range ranges {
 			intersectingRanges.Add(rng)
 		}
@@ -911,7 +911,7 @@ for _, block := range blocks {
 		nodeIterator := containedBlocks.ContainingFirstIterator(true)
 		for nodeIterator.HasNext() {
 			ranges := nodeIterator.Next().GetValue()
-			for _, rng := range ranges.([]*ipaddr.IPAddressSeqRange) {
+			for _, rng := range ranges {
 				intersectingRanges.Add(rng)
 			}
 		}
@@ -923,6 +923,7 @@ Output:
 ```go
 intersects:  [37.99.32.144 -> 185.148.82.122 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 195.231.4.217 82.200.127.52 -> 103.192.63.244 26.154.36.255 -> 82.200.127.52 37.99.32.76 -> 62.192.232.40]
 ```
+Because the IPAddressSeqRangeSet type is backed by a Go map, which is a hash map, the ordering of the above output, based on the map ordering, may change.
 
 
 &#8203;
