@@ -1177,12 +1177,12 @@ type IPv6Set struct {
 }
 
 func (set IPv6Set) Contains(addr *ipaddr.IPv6Address) (contains bool) {
-	_, contains = set.elements[*addr.ToKey()]
+	_, contains = set.elements[addr.ToKey()]
 	return
 }
 
 func (set IPv6Set) Add(addr *ipaddr.IPv6Address) {
-	set.elements[*addr.ToKey()] = struct{}{}
+	set.elements[addr.ToKey()] = struct{}{}
 }
 
 func (set IPv6Set) Elements() (elements []ipaddr.IPv6Address) {
@@ -1230,12 +1230,12 @@ type IPSet struct {
 }
 
 func (set IPSet) Contains(addr *ipaddr.IPAddress) (contains bool) {
-	_, contains = set.elements[*addr.ToKey()]
+	_, contains = set.elements[addr.ToKey()]
 	return
 }
 
 func (set IPSet) Add(addr *ipaddr.IPAddress) {
-	set.elements[*addr.ToKey()] = addr
+	set.elements[addr.ToKey()] = addr
 }
 
 func (set IPSet) Elements() (elements []ipaddr.IPAddress) {
@@ -1279,7 +1279,7 @@ type IPAddressSeqRangeSet struct {
 }
 
 func (set IPAddressSeqRangeSet) Add(rng *ipaddr.IPAddressSeqRange) {
-	set.elements[*rng.ToKey()] = struct{}{}
+	set.elements[rng.ToKey()] = struct{}{}
 }
 
 func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange) {
@@ -1291,7 +1291,7 @@ func (set IPAddressSeqRangeSet) Elements() (elements []ipaddr.IPAddressSeqRange)
 }
 
 func (set IPAddressSeqRangeSet) Contains(rng *ipaddr.IPAddressSeqRange) bool {
-	_, contains := set.elements[*rng.ToKey()]
+	_, contains := set.elements[rng.ToKey()]
 	return contains
 }
 ```
