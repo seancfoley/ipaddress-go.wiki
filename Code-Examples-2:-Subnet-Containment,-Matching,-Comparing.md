@@ -721,9 +721,8 @@ for _, rng := range ipRanges {
 
 				if !found {
 					return []*ipaddr.IPAddressSeqRange{rng}, true
-				} else {
-					return append(existing, rng), true
 				}
+				return append(existing, rng), true
 			})
 	}
 }
