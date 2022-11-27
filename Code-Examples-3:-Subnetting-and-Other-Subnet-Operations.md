@@ -520,8 +520,10 @@ func assign(
 		// remove the partitioned block from the list
 		availableBlocks = append(availableBlocks[:i], availableBlocks[i+1:]...)
 
-		// insert equal-sized unused blocks into list, maintaining sort order
-		availableBlocks = insertUnused(availableBlocks, unused, i)
+		// insert the unused back into the available list
+		if unused != nil {
+			availableBlocks = insertUnused(availableBlocks, unused, i)
+		}
 
 		return allocated, availableBlocks, nil
 	}
@@ -534,7 +536,7 @@ func partition(
 	block *ipaddr.IPAddress,
 	group hostGroup,
 	reserved uint) (
-	allocated *ipaddr.IPAddress, unused []*ipaddr.IPAddress) {
+	allocated *ipaddr.IPAddress, unused *ipaddr.IPAddressSeqRange) {
 
 	sizeRequired := group.count + reserved
 	bitsRequired := math.Ceil(math.Log2(float64(sizeRequired)))
@@ -543,9 +545,7 @@ func partition(
 	if !block.GetPrefixLen().Equal(&newPrefixLen) {
 		iterator := block.SetPrefixLen(newPrefixBitCount).PrefixBlockIterator()
 		allocated = iterator.Next()
-		for iterator.HasNext() {
-			unused = append(unused, iterator.Next())
-		}
+		unused = iterator.Next().GetLower().SpanWithRange(block.GetUpper())
 	} else {
 		allocated = block
 	}
@@ -557,17 +557,28 @@ func insertUnused(
 	unused []*ipaddr.IPAddress,
 	index int) []*ipaddr.IPAddress {
 
-	if len(unused) > 0 {
-		firstUnused := unused[0]
+	unusedBlocks := unused.SpanWithPrefixBlocks()
+
+	// sort unusedBlocks blocks by size, smallest block first, same as availableBlocks
+	sort.Slice(unusedBlocks, func(i, j int) bool {
+		return unusedBlocks[i].GetPrefixLen().Compare(
+			unusedBlocks[j].GetPrefixLen()) > 0
+	})
+
+	for len(unusedBlocks) > 0 {
+		lastIndex := len(unusedBlocks) - 1
+		lastUnused := unusedBlocks[lastIndex]
 		for ; index > 0; index-- {
 			if availableBlocks[index-1].GetPrefixLen().Compare(
-				firstUnused.GetPrefixLen()) >= 0 {
+				lastUnused.GetPrefixLen()) >= 0 {
 				break
 			}
 		}
-		availableBlocks = append(availableBlocks[:index],
-			append(unused, availableBlocks[index:]...)...)
+		availableBlocks = append(availableBlocks[:index+1], availableBlocks[index:]...)
+		availableBlocks[index] = lastUnused
+		unusedBlocks = unusedBlocks[:lastIndex]
 	}
+
 	return availableBlocks
 }
 ```
