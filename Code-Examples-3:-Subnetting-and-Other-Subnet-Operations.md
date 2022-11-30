@@ -14,6 +14,22 @@
 &#8203;
 ## Iterate through Subnet
 Use with caution, subnets can get quite large, an IPv6 /64 subnet has 18,446,744,073,709,551,616 addresses.
+
+The basic structure is this:
+```go
+subnet := ipaddr.NewIPAddressString("192.168.1.0/24").GetAddress().WithoutPrefixLen()
+iterator := subnet.Iterator()
+for next := iterator.Next(); next != nil; next = iterator.Next() {
+	fmt.Println(next)
+}
+```
+`WithoutPrefixLen` removes the prefix length from all iterated addresses.  The first 3 of the 256 lines of output:
+```
+192.168.1.0
+192.168.1.1
+192.168.1.2
+```
+Here we iterate through all, but print only beginning and end: 
 ```go
 show("192.168.5.0/24")
 
@@ -54,7 +70,6 @@ skipping...
 256: 192.168.5.255/24
 ```
 You can use `ToPrefixBlock` to [get the containing block, if not a zero-host subnet](https://github.com/seancfoley/IPAddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#to-get-just-the-prefix-block-subnet).
-You can use `WithoutPrefixLen` to remove the prefix length from all iterated addresses.
 ```go
 subnet := ipaddr.NewIPAddressString("1.186.0.1/15").GetAddress().
 	ToPrefixBlock().WithoutPrefixLen()
