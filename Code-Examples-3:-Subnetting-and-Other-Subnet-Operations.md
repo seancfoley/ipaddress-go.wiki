@@ -654,9 +654,14 @@ The previous example illustrates variable-length subnetting that can be customiz
 However, the algorithm outlined in that example is frequently suitable without any customization.  If no further customization is required, you can simply use the PrefixBlockAllocator, which follows the same algorithm.
 
 ```go
-alloc([]string{"192.168.10.0/24"}, 30, 20, 2, 2, 2)
+type allocatedBlock = ipaddr.AllocatedBlock[*ipaddr.IPAddress]
 
-func alloc(blockStrs []string, blockSizes ...uint64) {
+allocatedBlocks := alloc([]string{"192.168.10.0/24"}, 30, 20, 2, 2, 2)
+for i, allocated := range allocatedBlocks {
+	fmt.Println(i+1, allocated)
+}
+
+func alloc(blockStrs []string, blockSizes ...uint64) []allocatedBlock {
 	blocks := make([]*ipaddr.IPAddress, len(blockStrs))
 	for i, str := range blockStrs {
 		blocks[i] = ipaddr.NewIPAddressString(str).GetAddress()
@@ -664,10 +669,7 @@ func alloc(blockStrs []string, blockSizes ...uint64) {
 	var allocator ipaddr.PrefixBlockAllocator[*ipaddr.IPAddress]
 	allocator.AddAvailable(blocks...)
 	allocator.SetReserved(2) // 2 reserved per block
-	allocatedBlocks := allocator.AllocateSizes(blockSizes...)
-	for i, allocated := range allocatedBlocks {
-		fmt.Println(i+1, allocated)
-	}
+	return allocator.AllocateSizes(blockSizes...)
 }
 ```
 Output:
