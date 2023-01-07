@@ -29,7 +29,7 @@ for next := iterator.Next(); next != nil; next = iterator.Next() {
 192.168.1.1
 192.168.1.2
 ```
-Here we iterate through all, but print only beginning and end: 
+Here we iterate through all, but print only beginning and end.  The next example will show a more efficient option for large subnets. 
 ```go
 show("192.168.5.0/24")
 
