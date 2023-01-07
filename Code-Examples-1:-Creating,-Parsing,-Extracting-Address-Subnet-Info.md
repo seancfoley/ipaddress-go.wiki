@@ -210,13 +210,13 @@ loopback := ipaddr.NewIPAddressString("::1").GetAddress()
 bytes := loopback.Bytes()
 fmt.Println(bytes)
 backAgain, _ := ipaddr.NewIPAddressFromNetIP(bytes)
-fmt.Println(backAgain.String())
+fmt.Println(backAgain)
 ```
 Output:
-
-    [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1]
-    ::1
-
+```
+[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1]
+::1
+```
 ### IPv6 to big.Int and back:
 ```go
 loopbackv6 := ipaddr.NewIPAddressString("::1").GetAddress()
@@ -226,10 +226,10 @@ backAgainv6, _ := ipaddr.NewIPv6AddressFromInt(bigVal)
 fmt.Println(backAgainv6)
 ```
 Output:
-
-    1
-    ::1
-
+```
+1
+::1
+```
 ### IPv4 to int and back:
 ```go
 loopbackv4 := ipaddr.NewIPAddressString("127.0.0.1").GetAddress().ToIPv4()
@@ -258,10 +258,10 @@ if loopback.IsIPv4() {
 fmt.Println(andAgain)
 ```
 Output:
-
-    1
-    ::1
-
+```
+1
+::1
+```
 ### IP-version polymorphic to big.Int and back:
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
@@ -274,10 +274,10 @@ andAgain, _ := ipaddr.NewIPAddressFromNetIP(valBytes) // keys on byte length for
 fmt.Println(andAgain)
 ```
 Output:
-
-    1
-    ::1
-
+```
+1
+::1
+```
 &#8203;
 ## Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet
 The code is entirely polymorphic.  Note the [addresses are subnets since hosts are zero](#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).
