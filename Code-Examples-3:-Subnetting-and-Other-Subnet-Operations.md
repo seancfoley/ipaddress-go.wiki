@@ -23,7 +23,7 @@ for next := iterator.Next(); next != nil; next = iterator.Next() {
 	fmt.Println(next)
 }
 ```
-`WithoutPrefixLen` removes the prefix length from all iterated addresses.  The first 3 of the 256 lines of output:
+`WithoutPrefixLen` removes the prefix length from the subnet and all iterated addresses.  The first 3 of the 256 lines of output:
 ```
 192.168.1.0
 192.168.1.1
