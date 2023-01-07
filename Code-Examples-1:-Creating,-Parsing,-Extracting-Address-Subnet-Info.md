@@ -13,7 +13,6 @@
 
 Parses representations of IPv6 and IPv4 addresses and subnets.  For a list of supported formats, see [godoc for IPAddressString](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#IPAddressString) or the [docs](https://seancfoley.github.io/IPAddress/ipaddress.html#supported-ip-address-parsing-formats) and [docs examples](https://seancfoley.github.io/IPAddress/ipaddress.html#parse-string-representation-of-ip-address-or-host-name)
 
-### *Go*
 Starting with address or subnet strings, use errors to handle invalid formats:
 ```go
 ipv6AddrStr := ipaddr.NewIPAddressString("a:b:c:d::a:b/64")
@@ -30,44 +29,6 @@ addr := str.GetAddress()
 if addr != nil {
 	// use address
 }
-```
-Comparing to the analogous code with the [Java library](https://github.com/seancfoley/IPAddress)...
-### *Java*
-You can either validate using exceptions:
-
-```java
-try {
-	IPAddressString str = new IPAddressString("::1");
-	IPAddress addr = str.toAddress();
-	// use address
-} catch(AddressStringException e) {
-	// e.getMessage has validation error
-}
-```
-... or avoid exceptions, instead checking for null:
-```java
-IPAddressString str = new IPAddressString("a:b:c:d:e-f:f:1.2-3.3.4/64");
-IPAddress addr = str.getAddress();
-if(addr != null) {
-	// use address
-}
-```
-### *Kotlin*
-Starting with address or subnet strings, use exceptions to handle formats:
-```kotlin
-try {
-	val ipv6AddressStr = IPAddressString("a:b:c:d::a:b/64")
-	val ipv6Addr = ipv6AddressStr.toAddress()
-	// use address
-} catch(e: AddressStringException) {
-	// e.message has validation error
-}
-```
-...or use nullable types and safe calls to handle invalid or unexpected formats:
-```kotlin
-val ipv6v4Str = "a:b:c:d:e:f:1.2.3.4/112"
-val ipv6v4AddressStr = IPAddressString(ipv6v4Str)
-val ipAddr: IPAddress? = ipv6v4AddressStr.address
 ```
 
 &#8203;
