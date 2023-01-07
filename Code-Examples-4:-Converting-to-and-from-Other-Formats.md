@@ -1,5 +1,6 @@
 * [Convert to/from Binary String from/to IP Address](#convert-tofrom-binary-string-fromto-ip-address)  
 * [Convert to/from IPv6 Address from/to MAC Address](#convert-tofrom-ipv6-address-fromto-mac-address)  
+* [Convert to/from IPv6 Address from/to Ascii Base 85 Encoding](#convert-tofrom-ipv6-address-fromto-ascii-base-85-encoding)
 * [Convert to/from IPv4 Address from/to IPv6 Address](#convert-tofrom-ipv4-address-fromto-ipv6-address)
 * [Write/Read Addresses to/from Byte Buffer in Native Byte Order](#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
 
@@ -73,6 +74,36 @@ Output:
     combined 1111:2222:3333:4444::/64 with aa:bb:cc:dd:ee:ff resulting in 1111:2222:3333:4444:a8bb:ccff:fedd:eeff/64
     extracted aa:bb:cc:dd:ee:ff
     converted aa:bb:cc:dd:ee:ff to link local fe80::a8bb:ccff:fedd:eeff
+
+&#8203;
+## [Convert to/from IPv6 address from/to Ascii Base 85 Encoding]()
+
+Storing an IPv6 address, with no scope or zone, takes 16 bytes.  When using ascii chars with conventional notation, it takes anywhere from two bytes ("::") to 45 bytes ("aaaa:bbbb:cccc:dddd:eeee:ffff:255.255.255.255"), typically extending to 39 bytes ("aaa:bbbb:cccc:dddd:eeee:ffff:aaaa:bbbb").  [RFC 1924](https://tools.ietf.org/html/rfc1924) describes a compact representation of IPv6 using base 85 digits, implemented by this library.  Using a base 85 ascii string takes 20 bytes, not much more than using bytes directly.
+```go
+print := func(addr *ipaddr.IPv6Address, bytes []byte) {
+	fmt.Println("got", addr, "from []byte", bytes, "of len", len(bytes))
+}
+
+addr := ipaddr.NewIPAddressString("102:304:506:708:90a:b0c:d0e:fff").
+	GetAddress().ToIPv6()
+
+// to bytes and back
+bytes := addr.Bytes()
+addr, _ = ipaddr.NewIPv6AddressFromBytes(bytes)
+print(addr, bytes)
+
+// to ascii bytes and back
+base85Str, _ := addr.ToBase85String()
+fmt.Println("base 85 string is", base85Str)
+addr = ipaddr.NewIPAddressString(base85Str).GetAddress().ToIPv6()
+print(addr, []byte(base85Str))
+```
+Output:
+```
+got 102:304:506:708:90a:b0c:d0e:fff from []byte [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 255] of len 16
+base 85 string is 0O|s)GT}-*WUn!Z$mO4Z
+got 102:304:506:708:90a:b0c:d0e:fff from []byte [48 79 124 115 41 71 84 125 45 42 87 85 110 33 90 36 109 79 52 90] of len 20
+```
 
 &#8203;
 ## Convert to/from IPv4 Address from/to IPv6 Address
