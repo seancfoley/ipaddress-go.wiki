@@ -78,7 +78,7 @@ listNum := 4
 for i := 0; i < listNum && iterator.HasNext(); i++ {
 	fmt.Println(iterator.Next())
 }
-count := subnet.GetCount()
+count := subnet.GetCount() // count of all addresses in the subnet
 fmt.Println(count.Sub(count, big.NewInt(int64(listNum))), "more addresses...")
 ```
 Output:
