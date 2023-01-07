@@ -78,7 +78,7 @@ Output:
 &#8203;
 ## Convert to/from IPv6 address from/to Ascii Base 85 Encoding
 
-Storing an IPv6 address, with no scope or zone, takes 16 bytes.  When using ascii chars with conventional notation, it takes anywhere from two bytes ("::") to 45 bytes ("aaaa:bbbb:cccc:dddd:eeee:ffff:255.255.255.255"), typically extending to 39 bytes ("aaa:bbbb:cccc:dddd:eeee:ffff:aaaa:bbbb").  [RFC 1924](https://tools.ietf.org/html/rfc1924) describes a compact representation of IPv6 using base 85 digits, implemented by this library.  Using a base 85 ascii string takes 20 bytes, not much more than using bytes directly.
+Storing an IPv6 address, with no scope or zone, takes 16 bytes.  When using ascii chars with conventional notation, it takes anywhere from two bytes ("::") to 45 bytes ("aaaa:bbbb:cccc:dddd:eeee:ffff:255.255.255.255"), typically extending to 39 bytes ("aaa:bbbb:cccc:dddd:eeee:ffff:aaaa:bbbb").  [RFC 1924](https://tools.ietf.org/html/rfc1924) describes a compact representation of IPv6 addresses using base 85 digits, implemented by this library.  Using a base 85 ascii string takes 20 bytes, not much more than using bytes directly.
 ```go
 print := func(addr *ipaddr.IPv6Address, bytes []byte) {
 	fmt.Println("got", addr, "from []byte", bytes, "of len", len(bytes))
