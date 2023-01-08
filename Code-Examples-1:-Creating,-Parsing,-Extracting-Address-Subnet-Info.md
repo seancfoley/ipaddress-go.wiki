@@ -297,7 +297,7 @@ fe80::a%en1
 ### IP-version polymorphic to net.IPNet and back:
 ```go
 block := ipaddr.NewIPAddressString("1.2.0.0/255.255.0.0").GetAddress()
-fmt.Println(addr)
+fmt.Println(block)
 ipNet := &net.IPNet{
 	IP:   block.GetNetIP(),
 	Mask: block.GetNetworkMask().Bytes(),
