@@ -1177,7 +1177,7 @@ type IPv6Set struct {
 }
 
 func (set IPv6Set) Contains(addr *ipaddr.IPv6Address) (contains bool) {
-	_, contains = set.elements[addr.ToKey()]
+	_, contains = set.elements[addr.ToKey()] // <-- converts address to its associated key
 	return
 }
 
