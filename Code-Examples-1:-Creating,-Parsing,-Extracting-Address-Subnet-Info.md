@@ -207,9 +207,12 @@ Errors are returned when input slices and values are not the correct size, which
 ### IP-version polymorphic to byte[] (or net.IP, or net.IPMask) and back:
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
-bytes := loopback.Bytes() // same as for net.IP or net.IPMask
+bytes := loopback.Bytes() // same as for getting net.IP or net.IPMask
 fmt.Println(bytes)
-backAgain, _ := ipaddr.NewIPAddressFromNetIP(bytes)
+
+// you can use NewIPAddressFromBytes, NewIPAddressFromNetIPMask for []byte or net.IPMask, 
+// which skip an IPv4-mapping check but are otherwise identical to NewIPAddressFromNetIP
+backAgain, _ := ipaddr.NewIPAddressFromNetIP(bytes) 
 fmt.Println(backAgain)
 ```
 Output:
