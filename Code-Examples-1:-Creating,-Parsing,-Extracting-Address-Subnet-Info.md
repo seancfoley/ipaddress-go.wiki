@@ -2,7 +2,7 @@
 * [Parse IP Address String with Prefix Length as Subnet or IP Address](#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address)  
 * [Check if String is an IP Address or Host Name](#check-if-string-is-an-ip-address-or-host-name)   
 * [Parse Socket Address](#parse-socket-address)
-* [Convert to/from []byte, int, or big.Int](#convert-tofrom-bytes-int-or-bigint)
+* [Convert to/from bytes, uint32, big.Int, net.IP, net.IPAddr, net.IPMask, net.IPNet, netip.Addr, or netip.Prefix](#convert-tofrom-bytes-uint32-bigint-netip-netipaddr-netipmask-netipnet-netipaddr-or-netipprefix)
 * [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
 * [Apply Masks and Prefix Lengths](#apply-masks-and-prefix-lengths)
 * [Check if Multicast](#check-if-multicast)
@@ -106,10 +106,10 @@ func parseHostAddress(addressStr string) {
 }
 ```
 Output:
-
-    count of 1.2.0.0/16 is 1
-    count of 1.2.3.4/16 is 1
-
+```
+count of 1.2.0.0/16 is 1
+count of 1.2.3.4/16 is 1
+```
 ### *To get just the prefix-block subnet*
 **Use ToPrefixBlock**
 ```go
@@ -200,14 +200,14 @@ Output:
 ```
 
 &#8203;
-## Convert to/from bytes, int, or big.Int
+## Convert to/from bytes, uint32, big.Int, net.IP, net.IPAddr, net.IPMask, net.IPNet, netip.Addr, or netip.Prefix
 
 Errors are returned when input slices and values are not the correct size, which is not the case in these examples.
 
-### IP-version polymorphic to byte[] and back:
+### IP-version polymorphic to byte[] (or net.IP, or net.IPMask) and back:
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
-bytes := loopback.Bytes()
+bytes := loopback.Bytes() // same as for net.IP or net.IPMask
 fmt.Println(bytes)
 backAgain, _ := ipaddr.NewIPAddressFromNetIP(bytes)
 fmt.Println(backAgain)
@@ -230,7 +230,7 @@ Output:
 1
 ::1
 ```
-### IPv4 to int and back:
+### IPv4 to uint32 and back:
 ```go
 loopbackv4 := ipaddr.NewIPAddressString("127.0.0.1").GetAddress().ToIPv4()
 val := loopbackv4.Uint32Value()
@@ -278,6 +278,66 @@ Output:
 1
 ::1
 ```
+### IP-version polymorphic to net.IPAddr and back:
+```go
+linkLocal := ipaddr.NewIPAddressString("fe80::a%en1").GetAddress()
+addr := linkLocal.GetNetIPAddr()
+fmt.Println(addr)
+backAgain, _ := ipaddr.NewIPAddressFromNetIPAddr(addr)
+fmt.Println(backAgain)
+```
+Output:
+```
+fe80::a%en1
+fe80::a%en1
+```
+### IP-version polymorphic to net.IPNet and back:
+```go
+block := ipaddr.NewIPAddressString("1.2.0.0/255.255.0.0").GetAddress()
+fmt.Println(addr)
+ipNet := &net.IPNet{
+	IP:   block.GetNetIP(),
+	Mask: block.GetNetworkMask().Bytes(),
+}
+fmt.Println(ipNet)
+backAgain, _ := ipaddr.NewIPAddressFromNetIPNet(ipNet)
+fmt.Println(backAgain)
+```
+Output:
+```
+1.2.0.0/16
+1.2.0.0/16
+1.2.0.0/16
+```
+### IP-version polymorphic to netip.Addr and back:
+```go
+loopback := ipaddr.NewIPAddressString("::1").GetAddress()
+addr := loopback.GetNetNetIPAddr()
+fmt.Println(addr)
+backAgain := ipaddr.NewIPAddressFromNetNetIPAddr(addr)
+fmt.Println(backAgain)
+```
+Output:
+```
+::1
+::1
+```
+### IP-version polymorphic to netip.Prefix and back:
+```go
+addr := ipaddr.NewIPAddressString("1.2.0.0/16").GetAddress()
+netIpAddr := addr.GetNetNetIPAddr()
+prefixLen := addr.GetNetworkPrefixLen()
+prefix := netip.PrefixFrom(netIpAddr, prefixLen.Len())
+fmt.Println(prefix)
+backAgain, _ := ipaddr.NewIPAddressFromNetNetIPPrefix(prefix)
+fmt.Println(backAgain)
+```
+Output:
+```
+1.2.0.0/16
+1.2.0.0/16
+```
+
 &#8203;
 ## Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet
 The code is entirely polymorphic.  Note the [addresses are subnets since hosts are zero](#parse-ip-address-string-with-prefix-length-as-subnet-or-ip-address).
