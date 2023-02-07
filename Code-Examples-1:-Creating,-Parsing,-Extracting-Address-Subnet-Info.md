@@ -204,7 +204,7 @@ Output:
 
 Errors are returned when input slices and values are not the correct size, which is not the case in these examples.
 
-### IP-version polymorphic to byte[] (or net.IP, or net.IPMask) and back:
+### IP-version polymorphic to byte[] (or net.IP, or net.IPMask) and back
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
 bytes := loopback.Bytes() // same as for getting net.IP or net.IPMask
@@ -220,7 +220,7 @@ Output:
 [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1]
 ::1
 ```
-### IPv6 to big.Int and back:
+### IPv6 to big.Int and back
 ```go
 loopbackv6 := ipaddr.NewIPAddressString("::1").GetAddress()
 bigVal := loopbackv6.GetValue()
@@ -233,7 +233,7 @@ Output:
 1
 ::1
 ```
-### IPv4 to uint32 and back:
+### IPv4 to uint32 and back
 ```go
 loopbackv4 := ipaddr.NewIPAddressString("127.0.0.1").GetAddress().ToIPv4()
 val := loopbackv4.Uint32Value()
@@ -246,7 +246,7 @@ Output:
 2130706433
 127.0.0.1
 ```
-### IPv4/v6 to big.Int and back:
+### IPv4/v6 to big.Int and back
 ```java
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
 value := loopback.GetValue()
@@ -265,7 +265,7 @@ Output:
 1
 ::1
 ```
-### IP-version polymorphic to big.Int and back:
+### IP-version polymorphic to big.Int and back
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
 value := loopback.GetValue()
@@ -281,7 +281,7 @@ Output:
 1
 ::1
 ```
-### IP-version polymorphic to net.IPAddr and back:
+### IP-version polymorphic to net.IPAddr and back
 ```go
 linkLocal := ipaddr.NewIPAddressString("fe80::a%en1").GetAddress()
 addr := linkLocal.GetNetIPAddr()
@@ -294,7 +294,7 @@ Output:
 fe80::a%en1
 fe80::a%en1
 ```
-### IP-version polymorphic to net.IPNet and back:
+### IP-version polymorphic to net.IPNet and back
 ```go
 block := ipaddr.NewIPAddressString("1.2.0.0/255.255.0.0").GetAddress()
 fmt.Println(block)
@@ -312,7 +312,7 @@ Output:
 1.2.0.0/16
 1.2.0.0/16
 ```
-### IP-version polymorphic to netip.Addr and back:
+### IP-version polymorphic to netip.Addr and back
 ```go
 loopback := ipaddr.NewIPAddressString("::1").GetAddress()
 addr := loopback.GetNetNetIPAddr()
@@ -325,7 +325,7 @@ Output:
 ::1
 ::1
 ```
-### IP-version polymorphic to netip.Prefix and back:
+### IP-version polymorphic to netip.Prefix and back
 ```go
 addr := ipaddr.NewIPAddressString("1.2.0.0/16").GetAddress()
 netIpAddr := addr.GetNetNetIPAddr()
