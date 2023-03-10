@@ -7,6 +7,7 @@ Creating, Parsing, Extracting Address/Subnet Info
 * [Check if String is an IP Address or Host Name](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#check-if-string-is-an-ip-address-or-host-name)   
 * [Parse Socket Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#parse-socket-address)
 * [Convert to/from bytes, uint32, big.Int, net.IP, net.IPAddr, net.IPMask, net.IPNet, netip.Addr, or netip.Prefix](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#convert-tofrom-bytes-uint32-bigint-netip-netipaddr-netipmask-netipnet-netipaddr-or-netipprefix)
+* [Go Zero Values for Address and Range Types](https://seancfoley.github.io/IPAddress/ipaddress.html#golang-zero-values)
 * [Get Prefix Length, Network Mask, Network Address, Version, Subnet Size and Segments from CIDR Address or Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#get-prefix-length-network-mask-network-address-version-subnet-size-and-segments-from-CIDR-address-or-subnet)
 * [Apply Masks and Prefix Lengths](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#apply-masks-and-prefix-lengths)
 * [Check if Multicast](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info#check-if-multicast)
