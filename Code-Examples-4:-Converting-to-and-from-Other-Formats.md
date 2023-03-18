@@ -21,6 +21,11 @@ Parse it as binary:
 ```go
 addrStr = ipaddr.NewIPAddressString(binaryStr)
 addr = addrStr.GetAddress()
+fmt.Println(addr)
+```
+Output:
+```
+2001:db8:85a3::8a2e:370:7334
 ```
 You can preserve the segments when printing:
 ```go
