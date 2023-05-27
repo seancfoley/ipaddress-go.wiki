@@ -678,6 +678,7 @@ func alloc(blockStrs []string, blockSizes ...uint64) []allocatedBlock {
 ```
 Output:
 ```
+Allocating subnets from [192.168.10.0/24] for blocks of size [30 20 2 2 2]
 1 192.168.10.0/27 for 30 hosts and 2 reserved addresses
 2 192.168.10.32/27 for 20 hosts and 2 reserved addresses
 3 192.168.10.64/30 for 2 hosts and 2 reserved addresses
