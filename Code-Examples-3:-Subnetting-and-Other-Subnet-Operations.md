@@ -668,6 +668,8 @@ func alloc(blockStrs []string, blockSizes ...uint64) []allocatedBlock {
 	for i, str := range blockStrs {
 		blocks[i] = ipaddr.NewIPAddressString(str).GetAddress()
 	}
+	fmt.Println("Allocating subnets from", blocks, 
+		"for blocks of size", blockSizes)
 	var allocator ipaddr.PrefixBlockAllocator[*ipaddr.IPAddress]
 	allocator.AddAvailable(blocks...)
 	allocator.SetReserved(2) // 2 reserved per block
