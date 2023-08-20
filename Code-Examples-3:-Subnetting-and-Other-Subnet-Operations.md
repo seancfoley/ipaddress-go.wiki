@@ -23,7 +23,7 @@ for next := iterator.Next(); next != nil; next = iterator.Next() {
 	fmt.Println(next)
 }
 ```
-`WithoutPrefixLen` removes the prefix length from the subnet and all iterated addresses.  The first 3 of the 256 lines of output:
+The call to `WithoutPrefixLen` is optional, it removes the prefix length from the subnet and all iterated addresses.  The first 3 of the 256 lines of output:
 ```
 192.168.1.0
 192.168.1.1
@@ -89,6 +89,25 @@ Output:
 1.186.0.2
 1.186.0.3
 131068 more addresses...
+```
+The addresses are iterated in order starting from the zero host, so this variation omits the zero host and max host.  In IPv4, those are the network and broadcast addresses, respectively.
+```go
+subnet := ipaddr.NewIPAddressString("192.168.1.0/29").GetAddress()
+if iterator := subnet.Iterator(); iterator.HasNext() {
+	iterator.Next()
+	for addr := iterator.Next(); iterator.HasNext(); addr = iterator.Next() {
+		fmt.Println(addr)
+	}
+}
+```
+Output:
+```
+192.168.1.1/29
+192.168.1.2/29
+192.168.1.3/29
+192.168.1.4/29
+192.168.1.5/29
+192.168.1.6/29
 ```
 
 &#8203;
