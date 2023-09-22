@@ -7,7 +7,7 @@ goarch: arm64
 
 [Benchmark code](https://github.com/seancfoley/ipaddress-go/blob/master/ipaddr/test/perf_test.go)
 
-Subnet Containment, Shortest Prefix Match and Longest Prefix Match 
+Subnet Containment Check, Shortest Prefix Match, Longest Prefix Match, and All Containing Subnets
 ```
 BenchmarkIPv4ElementContains
 BenchmarkIPv4ElementContains-10        	 3653710	       323.0 ns/op
