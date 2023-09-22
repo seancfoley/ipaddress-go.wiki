@@ -42,7 +42,7 @@ BenchmarkIPv4ElementsContainedBy-10      	 3952704	       304.5 ns/op
 BenchmarkIPv6ElementsContainedBy
 BenchmarkIPv6ElementsContainedBy-10      	 8279932	       142.2 ns/op
 ```
-Matching
+Equality
 ```
 BenchmarkIPv4Contains
 BenchmarkIPv4Contains-10                 	 3852819	       313.6 ns/op
@@ -60,7 +60,7 @@ BenchmarkIPv4AddAndRemove-10             	  779631	      1604 ns/op
 BenchmarkIPv6AddAndRemove
 BenchmarkIPv6AddAndRemove-10             	 1337410	       897.6 ns/op
 ```
-Operations to find the "closest" addresses and subnets
+Operations to Find the "Closest" Addresses or Subnets
 ```
 BenchmarkIPv4Floor
 BenchmarkIPv4Floor-10                    	 1260399	       958.7 ns/op
