@@ -5,7 +5,7 @@ goos: darwin
 goarch: arm64
 
 
-[Subnet Containment]([benchmark](https://github.com/seancfoley/ipaddress-go/blob/master/ipaddr/test/perf_test.go))
+[Subnet Containment](https://github.com/seancfoley/ipaddress-go/blob/master/ipaddr/test/perf_test.go)
 ```
 BenchmarkIPv4ElementContains
 BenchmarkIPv4ElementContains-10        	 3653710	       323.0 ns/op
