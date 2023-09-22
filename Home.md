@@ -2,6 +2,8 @@
 
 * See a [list of users of the Java library](https://github.com/seancfoley/IPAddress/wiki)
 
+* [Benchmarks](Benchmarks)
+
 This is a list of some of the users of this library:
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
