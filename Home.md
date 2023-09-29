@@ -9,6 +9,7 @@ This is a list of some of the users of this library:
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
 * [Google](https://about.google/)
+* [Huawei](https://www.huawei.com/)
 * [kitty](https://sw.kovidgoyal.net/kitty/)
 * [Netcracker](https://www.netcracker.com/)
 * [Pacific Northwest National Laboratory](https://www.pnnl.gov/)
