@@ -112,7 +112,7 @@ Output:
 
 &#8203;
 ## Iterate through Subnet Boundaries
-List addresses at the beginning and end of a subnet's address range.  Unlike the previous example, no caution is required with large subnets.
+List addresses at the beginning and end of a subnet's address range.  Unlike the [previous example](#iterate-through-subnet), no caution is required with large subnets.
 ```go
 showEdges("2001:db8:abcd:0012::/64")
 
@@ -672,7 +672,7 @@ Also note that this code works equally well with IPv6, although with IPv6 the ad
 &#8203;
 ## Automatic Subnetting
 
-The previous example illustrates variable-length subnetting that can be customized as desired.
+The [previous example](#variable-length-subnetting) illustrates variable-length subnetting that can be customized as desired.
 
 However, the algorithm outlined in that example is frequently suitable without any customization.  If no further customization is required, you can simply use the PrefixBlockAllocator, which follows the same algorithm.
 
