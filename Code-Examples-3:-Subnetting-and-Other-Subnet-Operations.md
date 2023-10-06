@@ -457,7 +457,7 @@ converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 
 &#8203;
 ## Variable Length Subnetting
-In this example is code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
+In this example is code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](https://www.academia.edu/15181362/Lab_1_1_4_Calculating_VLSM_Subnets) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
 
 For the quick and easy solution see the [next example](#automatic-subnetting). This example shows a longer solution that can be customized.
 
@@ -646,7 +646,7 @@ allocated subnets:
 remaining unused blocks:
  [192.168.10.140/30 192.168.10.144/30 192.168.10.148/30 192.168.10.152/30 192.168.10.156/30 192.168.10.160/30 192.168.10.164/30 192.168.10.168/30 192.168.10.172/30 192.168.10.176/30 192.168.10.180/30 192.168.10.184/30 192.168.10.188/30 192.168.10.192/26]
 ```
-In the [second example from Cisco](https://www.cisco.com/c/dam/en_us/training-events/netacad/demos/CCNA3v3Demo/PDF/lab_1_1_4.pdf) we have 4 host groups (of host group sizes 60, 12, 12, and 28) to assign from the same example block `192.168.10.0/24`.
+In the [second example](https://www.academia.edu/15181362/Lab_1_1_4_Calculating_VLSM_Subnets) we have 4 host groups (of host group sizes 60, 12, 12, and 28) to assign from the same example block `192.168.10.0/24`.
 ```go
 allocateHosts(
 	[]string{
