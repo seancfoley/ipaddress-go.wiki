@@ -8,6 +8,7 @@
 This is a list of some of the users of this library:
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
+* [Cirrus Labs](https://cirrus-ci.org/) vetu
 * [Google](https://about.google/)
 * [Huawei](https://www.huawei.com/)
 * [IBM](https://www.ibm.com/)
