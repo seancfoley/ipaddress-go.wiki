@@ -9,6 +9,7 @@ This is a list of some of the users of this library.  There are [others listed o
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
 * [Cirrus Labs](https://cirrus-ci.org/) vetu
+* [go-chromecast](https://github.com/vishen/go-chromecast)
 * [Google](https://about.google/)
 * [Huawei](https://www.huawei.com/)
 * [IBM](https://www.ibm.com/)
