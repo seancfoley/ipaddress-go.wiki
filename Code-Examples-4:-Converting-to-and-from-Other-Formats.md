@@ -313,8 +313,8 @@ ipv4Bytes := writeToBuffer(filterByVersion(ipaddr.IPv4, ipAddrStrings))
 ipv6Bytes := writeToBuffer(filterByVersion(ipaddr.IPv6, ipAddrStrings))
 ipv4Addresses := readFromBuffer(ipv4Bytes, ipaddr.IPv4ByteCount)
 ipv6Addresses := readFromBuffer(ipv6Bytes, ipaddr.IPv6ByteCount)
-fmt.Println(ipaddr.IPv4+":", ipv4Addresses)
-fmt.Println(ipaddr.IPv6+":", ipv6Addresses)
+fmt.Println(ipaddr.IPv4.String()+":", ipv4Addresses)
+fmt.Println(ipaddr.IPv6.String()+":", ipv6Addresses)
 
 func getAddressStrings(addrStrs ...string) (res []ipaddr.IPAddressString) {
 	res = make([]ipaddr.IPAddressString, len(addrStrs))
