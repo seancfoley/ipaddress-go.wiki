@@ -1,4 +1,5 @@
 * [Check if Subnet Contains Address or Subnet](#check-if-subnet-contains-address-or-subnet)
+* [Get Position of Address in Subnet](#get-position-of-address-in-subnet)
 * [Check if Address or Subnet Falls within Arbitrary Address Range](#check-if-address-or-subnet-falls-within-arbitrary-address-range)
 * [Select CIDR Prefix Block Subnets Containing an Address](#select-cidr-prefix-block-subnets-containing-an-address)
 * [Select Addresses Contained by a CIDR Prefix Block Subnet](#select-addresses-contained-by-a-cidr-prefix-block-subnet)
@@ -112,6 +113,147 @@ Output:
 1::f/64 contains 1::1 false
 1::f/64 prefix contains 1::1 true
 ```
+
+
+&#8203;
+## Get Position of Address in Subnet
+To find the position of an address relative to a subnet, we use the `Enumerate` method.  The method is the inverse of the `Increment` method, as shown with this pseudo-code:
+```
+subnet.Increment(subnet.Enumerate(address)) -> address
+subnet.Enumerate(subnet.Increment(value)) -> value
+```
+Applying the `Enumerate` method returns the position as a `big.Int`.  The argument to `Enumerate` must be an individual address and not multi-valued, otherwise `nil` is returned.
+```go
+func findPosition(subnetStr, addressStr string) *positionResult {
+	subnet := ipaddr.NewIPAddressString(subnetStr).GetAddress()
+	address := ipaddr.NewIPAddressString(addressStr).GetAddress()
+	position := subnet.Enumerate(address)
+	return NewPositionResult(subnet, address, position)
+}
+
+func printPosition(subnetStr, addressStr string) {
+	fmt.Println(findPosition(subnetStr, addressStr))
+}
+```
+Simply for the purposes of this example, we provide a helper type `positionResult` to illustrate interpreting the values returned from `Enumerate`.
+```go
+type positionResult struct {
+	subnet, address *ipaddr.IPAddress
+	position        *big.Int
+	description     string
+}
+
+func (p *positionResult) contains() bool {
+	return p.position.Sign() >= 0 &&
+		p.position.CmpAbs(p.subnet.GetCount()) < 0
+}
+
+func (p *positionResult) String() string {
+	return p.description
+}
+
+var one = big.NewInt(1)
+var negOne = big.NewInt(-1)
+
+func NewPositionResult(
+	subnet, address *ipaddr.IPAddress,
+	position *big.Int) *positionResult {
+	diff := func(diff *big.Int) string {
+		if diff.Sign() == 0 {
+			return "matches"
+		} else if diff.Cmp(one) > 0 {
+			return fmt.Sprintf("is %v addresses above", diff)
+		} else if diff.Cmp(negOne) < 0 {
+			return fmt.Sprintf("is %v addresses below", diff.Neg(diff))
+		} else if diff.Sign() == 1 {
+			return "is 1 address above"
+		}
+		return "is 1 address below"
+	}
+
+	var description string
+	if subnet.IsMultiple() {
+		if position == nil {
+			description = fmt.Sprintf(
+				"The address %v is within the bounds but is not "+
+					"contained by the subnet %v", address, subnet)
+		} else if position.Sign() < 0 {
+			description = fmt.Sprintf(
+				"The address %v %s the smallest element %v of subnet %v",
+				address, diff(position), subnet.GetLower(), subnet)
+		} else {
+			count := subnet.GetCount()
+			if position.CmpAbs(count) < 0 {
+				description = fmt.Sprintf(
+					"The address %v is at index %d in the subnet %v",
+					address, position, subnet)
+			} else {
+				description = fmt.Sprintf(
+					"The address %v %s the largest element %v of subnet %v",
+					address, diff(position.Sub(position, count)),
+					subnet.GetUpper(), subnet)
+			}
+		}
+	} else {
+		description = fmt.Sprintf("The address %v %s the address %v",
+			address, diff(position), subnet)
+	}
+	return &positionResult{
+		subnet:      subnet,
+		address:     address,
+		position:    position,
+		description: description,
+	}
+}
+```
+Here are some example results.  Here are a couple of cases in which the address lies above the subnet bounds, 
+followed by a couple of cases in which the address is within the subnet, 
+followed by a case in which the address is neither above, below, nor within the subnet.
+```go
+printPosition("1000::/125", "1000::15ff")
+printPosition("1000-2000::/125", "2000::15ff")
+
+printPosition("1000::/125", "1000::7")
+printPosition("1000-2000::/125", "2000::7")
+
+printPosition("1000-2000::/125", "1a00::8")
+```
+Output:
+```
+The address 1000::15ff is 5623 addresses above the largest element 1000::7/125 of subnet 1000::/125
+The address 2000::15ff is 5623 addresses above the largest element 2000::7/125 of subnet 1000-2000::/125
+The address 1000::7 is at index 7 in the subnet 1000::/125
+The address 2000::7 is at index 32775 in the subnet 1000-2000::/125
+The address 1a00::8 is within the bounds but is not contained by the subnet 1000-2000::/125
+```
+Switching to IPv4, a few example results:
+```go
+printPosition("0.0.0.0/16", "0.0.2.2")
+printPosition("0.0.1-3.1-3", "0.0.2.2")
+printPosition("0.0.2.0/24", "0.0.2.2")
+```
+Output:
+```
+The address 0.0.2.2 is at index 514 in the subnet 0.0.0.0/16
+The address 0.0.2.2 is at index 4 in the subnet 0.0.1-3.1-3
+The address 0.0.2.2 is at index 2 in the subnet 0.0.2.0/24
+```
+The `Enumerate` method provides one more way of [checking containment](#check-if-subnet-contains-address-or-subnet), although not the most efficient.  You can check if the index of an address in a subnet is non-negative and less than the subnet element count.
+```go
+printContains("10.10.20.0/30", "10.10.20.3")
+printContains("10.10.20.0/30", "10.10.20.5")
+
+func printContains(subnetStr, addressStr string) {
+	result := findPosition(subnetStr, addressStr)
+	fmt.Printf("%s contains %v %t\n", result.subnet, result.address, result.contains())
+}
+```
+Output:
+```
+10.10.20.0/30 contains 10.10.20.3 true
+10.10.20.0/30 contains 10.10.20.5 true
+```
+
 
 &#8203;
 ## Check if Address or Subnet Falls within Arbitrary Address Range
