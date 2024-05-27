@@ -16,6 +16,8 @@ Creating, Parsing, Extracting Address/Subnet Info
 Subnet or Range Containment, Matching, and Comparing
 
 * [Check if Subnet Contains Address or Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#check-if-subnet-contains-address-or-subnet)
+* [Get Position of Address in Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#get-position-of-address-in-subnet)
+* [Get Distance between Two Addresses](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#get-distance-between-two-addresses)
 * [Check if Address or Subnet Falls within Arbitrary Address Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#check-if-address-or-subnet-falls-within-arbitrary-address-range)
 * [Select CIDR Prefix Block Subnets Containing an Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-cidr-prefix-block-subnets-containing-an-address)
 * [Select Addresses Contained by a CIDR Prefix Block Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-addresses-contained-by-a-cidr-prefix-block-subnet)
@@ -25,6 +27,7 @@ Subnet or Range Containment, Matching, and Comparing
 * [Select Address Ranges Containing Arbitrary Address or Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-address-ranges-containing-arbitrary-address-or-subnet)
 * [Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block)
 * [Select Address Ranges Intersecting with Arbitrary Address Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-address-ranges-intersecting-with-arbitrary-range)
+* [Select Address Closest to Arbitrary Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-address-closest-to-arbitrary-address)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 * [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
 * [Use Addresses as Keys for Go built-in maps](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps)
