@@ -290,7 +290,7 @@ Output:
 The address 255.255.255.255 is 4294967295 addresses above the address 0.0.0.0
 The address ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff is 340282366920938463463374607431768211455 addresses above the address ::
 ```
-We can instead use int64 for IPv4, since the size of the IPv4 address space can fit into an `int64`.  The `EnumerateIPv4` method of `IPv4Address` returns an `int64`.
+We can instead use `int64` for IPv4, since the size of the IPv4 address space can fit into an `int64`.  The `EnumerateIPv4` method of `IPv4Address` returns an `int64`.
 ```go
 subnet := ipaddr.NewIPAddressString("0.0.0.0").GetAddress().ToIPv4()
 address := ipaddr.NewIPAddressString("255.255.255.255").GetAddress().ToIPv4()
