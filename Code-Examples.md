@@ -1,4 +1,4 @@
-These are the Go code examples.  What you might notice is that there is not a lot of code with each example.  You can also compare to the [Java code examples](https://github.com/seancfoley/IPAddress/wiki/Code-Examples).
+These are the Go code examples.  What you might notice is that there is not a lot of code for each example.  You can also compare to the [Java code examples](https://github.com/seancfoley/IPAddress/wiki/Code-Examples).
 
 Creating, Parsing, Extracting Address/Subnet Info
 
