@@ -1,5 +1,6 @@
 * [Check if Subnet Contains Address or Subnet](#check-if-subnet-contains-address-or-subnet)
 * [Get Position of Address in Subnet](#get-position-of-address-in-subnet)
+* [Get Distance between Two Addresses](#get-distance-between-two-addresses)
 * [Check if Address or Subnet Falls within Arbitrary Address Range](#check-if-address-or-subnet-falls-within-arbitrary-address-range)
 * [Select CIDR Prefix Block Subnets Containing an Address](#select-cidr-prefix-block-subnets-containing-an-address)
 * [Select Addresses Contained by a CIDR Prefix Block Subnet](#select-addresses-contained-by-a-cidr-prefix-block-subnet)
@@ -135,7 +136,7 @@ func printPosition(subnetStr, addressStr string) {
 	fmt.Println(findPosition(subnetStr, addressStr))
 }
 ```
-Simply for the purposes of this example, we provide a helper type `positionResult` to illustrate interpreting the values returned from `Enumerate`.
+Simply for the purposes of this example, we provide a helper type `positionResult` to illustrate how to interpret the values returned from `Enumerate`.
 ```go
 type positionResult struct {
 	subnet, address *ipaddr.IPAddress
@@ -158,14 +159,15 @@ var negOne = big.NewInt(-1)
 func NewPositionResult(
 	subnet, address *ipaddr.IPAddress,
 	position *big.Int) *positionResult {
-	diff := func(diff *big.Int) string {
-		if diff.Sign() == 0 {
+	diff := func(difference *big.Int) string {
+		if difference.Sign() == 0 {
 			return "matches"
-		} else if diff.Cmp(one) > 0 {
-			return fmt.Sprintf("is %v addresses above", diff)
-		} else if diff.Cmp(negOne) < 0 {
-			return fmt.Sprintf("is %v addresses below", diff.Neg(diff))
-		} else if diff.Sign() == 1 {
+		} else if difference.Cmp(one) > 0 {
+			return fmt.Sprintf("is %v addresses above", difference)
+		} else if difference.Cmp(negOne) < 0 {
+			var neg big.Int
+			return fmt.Sprintf("is %v addresses below", neg.Neg(difference))
+		} else if difference.Sign() == 1 {
 			return "is 1 address above"
 		}
 		return "is 1 address below"
@@ -188,9 +190,10 @@ func NewPositionResult(
 					"The address %v is at index %d in the subnet %v",
 					address, position, subnet)
 			} else {
+				var sub big.Int
 				description = fmt.Sprintf(
 					"The address %v %s the largest element %v of subnet %v",
-					address, diff(position.Sub(position, count)),
+					address, diff(sub.Sub(position, count)),
 					subnet.GetUpper(), subnet)
 			}
 		}
@@ -251,7 +254,53 @@ func printContains(subnetStr, addressStr string) {
 Output:
 ```
 10.10.20.0/30 contains 10.10.20.3 true
-10.10.20.0/30 contains 10.10.20.5 true
+10.10.20.0/30 contains 10.10.20.5 false
+```
+
+
+&#8203;
+## Get Distance between Two Addresses
+An address can be considered a subnet with a single element.  In this library the same type is used for both.
+
+As indicated in the [previous example](#get-position-of-address-in-subnet), if an address is above the bounds of a subnet, then the subnet's `enumerate` method returns the distance from the address to the subnet's upper bound added to 1 less than the subnet size.  If an address is below the bounds of a subnet, then the `enumerate` method returns the distance from the address to the subnet's lower bound.
+
+Translating this to a one-element subnet, the `enumerate` method returns the distance from the address to the one-element subnet, or put more simply, the distance between the two addresses.
+
+Reusing the printPosition function from the [previous example](#get-position-of-address-in-subnet):
+```go
+printPosition("1a00::ffff", "1a00::ffff")
+printPosition("1a00::ffff", "1a00::1:0")
+printPosition("1a00::8", "1a00::ffff")
+printPosition("1a00::ffff", "1a00::8")
+```
+Output:
+```
+The address 1a00::ffff matches the address 1a00::ffff
+The address 1a00::1:0 is 1 address above the address 1a00::ffff
+The address 1a00::ffff is 65527 addresses above the address 1a00::8
+The address 1a00::8 is 65527 addresses below the address 1a00::ffff
+```
+Here is the full IPv4 address space size, and the same for IPv6:
+```go
+printPosition("0.0.0.0", "255.255.255.255");
+printPosition("::", "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff");
+```
+Output:
+```
+The address 255.255.255.255 is 4294967295 addresses above the address 0.0.0.0
+The address ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff is 340282366920938463463374607431768211455 addresses above the address ::
+```
+We can instead use int64 for IPv4, since the size of the IPv4 address space can fit into an `int64`.  The `EnumerateIPv4` method of `IPv4Address` returns an `int64`.
+```go
+subnet := ipaddr.NewIPAddressString("0.0.0.0").GetAddress().ToIPv4()
+address := ipaddr.NewIPAddressString("255.255.255.255").GetAddress().ToIPv4()
+var position int64
+position, _ = subnet.EnumerateIPv4(address)
+fmt.Printf("The distance of 255.255.255.255 from 0.0.0.0 is %v", position)
+```
+Output:
+```
+The distance of 255.255.255.255 from 0.0.0.0 is 4294967295
 ```
 
 
