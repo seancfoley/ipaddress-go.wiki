@@ -1161,7 +1161,8 @@ Here is a binary list search.
 fmt.Println(listNear(ipAddresses, candidate))
 
 func listNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
-	addresses = append(make([]*ipaddr.IPAddress, 0, len(addresses)), addresses...) // don't alter original list
+	// don't alter original slice
+	addresses = append(make([]*ipaddr.IPAddress, 0, len(addresses)), addresses...) 
 	compFunc := func(a, b *ipaddr.IPAddress) int {
 		return a.Compare(b)
 	}
