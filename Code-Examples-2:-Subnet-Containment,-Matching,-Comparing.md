@@ -10,6 +10,7 @@
 * [Select Address Ranges Containing Arbitrary Address or Subnet](#select-address-ranges-containing-arbitrary-address-or-subnet)
 * [Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block)
 * [Select Address Ranges Intersecting with Arbitrary Address Range](#select-address-ranges-intersecting-with-arbitrary-range)
+* [Select Address Closest to Arbitrary Address](#select-address-closest-to-arbitrary-address)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 * [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
 * [Use Addresses or Address Ranges as Keys for Go built-in maps](#use-addresses-or-address-ranges-as-keys-for-go-built-in-maps)
@@ -1115,6 +1116,120 @@ Output:
 intersects:  [37.99.32.144 -> 185.148.82.122 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 195.231.4.217 82.200.127.52 -> 103.192.63.244 26.154.36.255 -> 82.200.127.52 37.99.32.76 -> 62.192.232.40]
 ```
 Because the IPAddressSeqRangeSet type is backed by a Go map, which is a hash map, the ordering of the above output, based on the map ordering, may change.
+
+
+&#8203;
+## Select Address Closest to Arbitrary Address
+We reuse the IPv4 addresses in the variable `ipv4AddrStrs` in a [previous example](#select-cidr-prefix-block-subnets-containing-an-address).  We will show different ways to find the address in the list closest to the 190.0.0.0 address.
+```go
+ipAddresses := make([]*ipaddr.IPAddress, 0, len(ipv4AddrStrs))
+for _, str := range ipv4AddrStrs {
+	ipAddresses = append(ipAddresses,
+		ipaddr.NewIPAddressString(str).GetAddress())
+}
+
+candidate := ipaddr.NewIPAddressString("190.0.0.0").GetAddress()
+```
+One way is to check the distance to each and every address, to find the closest.
+```go
+fmt.Println(eachNear(ipAddresses, candidate))
+
+func eachNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
+	currentClosest := addresses[0]
+	distance := candidate.Enumerate(currentClosest)
+	currentDistance := distance.Abs(distance)
+	addresses = addresses[1:]
+	for _, addr := range addresses {
+		distance = candidate.Enumerate(addr)
+		distance.Abs(distance)
+		if distance.CmpAbs(currentDistance) < 0 {
+			currentClosest = addr
+			currentDistance = distance
+		}
+	}
+	return currentClosest
+}
+```
+Output:
+```
+188.18.253.203
+```
+If you were to repeat this operation many times with different candidates, you might want to do it more efficiently.  The following options use binary search to avoid comparisons with each and every address in the list.
+
+Here is a binary list search.
+```go
+fmt.Println(listNear(ipAddresses, candidate))
+
+func listNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
+	addresses = append(make([]*ipaddr.IPAddress, 0, len(addresses)), addresses...) // don't alter original list
+	compFunc := func(a, b *ipaddr.IPAddress) int {
+		return a.Compare(b)
+	}
+	slices.SortFunc(addresses, compFunc)
+	index, found := slices.BinarySearchFunc(addresses, candidate, compFunc)
+	if found {
+		// exact match
+		return addresses[index]
+	}
+	size := len(addresses)
+	if index == 0 {
+		// lowest address
+		return addresses[0]
+	} else if index == size {
+		// highest address
+		return addresses[size-1]
+	}
+
+	// We get the address closest from below, and the address closest from above
+	lower, higher := addresses[index-1], addresses[index]
+
+	// Find the closest of the two
+	return closest(candidate, lower, higher)
+}
+
+func closest[E interface {
+	ipaddr.AddressType
+	Enumerate(ipaddr.AddressType) *big.Int
+}](candidate, lower, higher E) E {
+	// We use the Enumerate method to find which one is closest of the two candidates
+	lowerDistance := lower.Enumerate(candidate)
+	higherDistance := candidate.Enumerate(higher)
+	comp := lowerDistance.CmpAbs(higherDistance)
+	if comp <= 0 {
+		return lower
+	}
+	return higher
+}
+```
+Output:
+```
+188.18.253.203
+```
+Another way is to do a binary trie search.
+```go
+trie := ipaddr.AddressTrie{}
+for _, addr := range ipAddresses {
+	trie.Add(addr.ToAddressBase())
+}
+
+fmt.Println(trieNear(trie, candidate.ToAddressBase()))
+
+func trieNear(trie ipaddr.AddressTrie, candidate *ipaddr.Address) *ipaddr.Address {
+	// We find the address closest from below, and the address closest from above
+	lower, higher := trie.Lower(candidate), trie.Higher(candidate)
+	if lower == nil {
+		return higher
+	} else if higher == nil {
+		return lower
+	}
+	// Find the closest of the two
+	return closest(candidate, lower, higher)
+}
+```
+Output:
+```
+188.18.253.203
+```
 
 
 &#8203;
