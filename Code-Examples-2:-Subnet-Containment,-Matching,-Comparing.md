@@ -263,9 +263,9 @@ Output:
 ## Get Distance between Two Addresses
 An address can be considered a subnet with a single element.  In this library the same type is used for both.
 
-As indicated in the [previous example](#get-position-of-address-in-subnet), if an address is above the bounds of a subnet, then the subnet's `enumerate` method returns the distance from the address to the subnet's upper bound added to 1 less than the subnet size.  If an address is below the bounds of a subnet, then the `enumerate` method returns the distance from the address to the subnet's lower bound.
+As indicated in the [previous example](#get-position-of-address-in-subnet), if an address is above the bounds of a subnet, then the subnet's `Enumerate` method returns the distance from the address to the subnet's upper bound added to 1 less than the subnet size.  If an address is below the bounds of a subnet, then the `Enumerate` method returns the distance from the address to the subnet's lower bound.
 
-Translating this to a one-element subnet, the `enumerate` method returns the distance from the address to the one-element subnet, or put more simply, the distance between the two addresses.
+Translating this to a one-element subnet, the `Enumerate` method returns the distance from the address to the one-element subnet, or put more simply, the distance between the two addresses.
 
 Reusing the printPosition function from the [previous example](#get-position-of-address-in-subnet):
 ```go
