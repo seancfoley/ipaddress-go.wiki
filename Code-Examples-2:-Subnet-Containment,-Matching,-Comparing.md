@@ -137,7 +137,7 @@ func printPosition(subnetStr, addressStr string) {
 	fmt.Println(findPosition(subnetStr, addressStr))
 }
 ```
-Simply for the purposes of this example, we provide a helper type `positionResult` to illustrate how to interpret the values returned from `Enumerate`.
+Simply for the purposes of this example, we provide a helper type `positionResult` to illustrate how to interpret the values returned from `Enumerate`.  This helper type might not look simple, but it really just boils down to 4 possibilities: below a subnet, above a subnet, within a subnet, and neither above nor below nor within.  When the subnet is just an address, as shown in the example to follow this one, all 4 translate to the distance to an address.
 ```go
 type positionResult struct {
 	subnet, address *ipaddr.IPAddress
