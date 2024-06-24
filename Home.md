@@ -13,6 +13,7 @@ This is a list of some of the users of this library.  There are [others listed o
 * [Google](https://about.google/)
 * [Huawei](https://www.huawei.com/)
 * [IBM](https://www.ibm.com/)
+* [influxdata](https://www.influxdata.com/) [telegraf](https://www.influxdata.com/time-series-platform/telegraf/)
 * [kitty](https://sw.kovidgoyal.net/kitty/)
 * [Netcracker](https://www.netcracker.com/)
 * [Pacific Northwest National Laboratory](https://www.pnnl.gov/)
