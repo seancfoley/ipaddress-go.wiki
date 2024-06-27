@@ -6,6 +6,7 @@
 
 ##
 This is a list of some of the users of this library.  There are [others listed on pkg.go.dev](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr?tab=importedby).
+* [Amazon](https://www.amazon.com/)
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
 * [Cirrus Labs](https://cirrus-ci.org/) vetu
