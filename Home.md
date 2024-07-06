@@ -18,4 +18,5 @@ This is a list of some of the users of this library.  There are [others listed o
 * [kitty](https://sw.kovidgoyal.net/kitty/)
 * [Netcracker](https://www.netcracker.com/)
 * [Pacific Northwest National Laboratory](https://www.pnnl.gov/)
+* [Paraglider](https://paragliderproject.io/)
 * [SAP](https://www.sap.com/index.html)
