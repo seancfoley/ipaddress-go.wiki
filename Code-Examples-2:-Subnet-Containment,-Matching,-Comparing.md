@@ -231,11 +231,11 @@ Output:
 
 &#8203;
 ## Get Distance between Two Addresses
-An address can be considered a subnet with a single element.  In this library the same type is used for both.
+An address can be considered a subnet with a single element.  In this library, the same type is used for both.
 
 When the `Enumerate` method is called on a subnet that is a single element, then all the possibilities, whether above, below, or within the subnet, translate to the same thing.  The result is the distance from the argument address to the one-element subnet, or put more simply, the distance between the two addresses.
 
-Reusing the printPosition function from the [previous example](#get-position-of-address-in-subnet):
+Reusing the `printPosition` function from the [previous example](#get-position-of-address-in-subnet):
 ```go
 printPosition("1a00::ffff", "1a00::ffff")
 printPosition("1a00::ffff", "1a00::1:0")
