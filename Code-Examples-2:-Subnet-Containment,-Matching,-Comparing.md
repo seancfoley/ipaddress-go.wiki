@@ -218,7 +218,8 @@ printContains("10.10.20.0/30", "10.10.20.5")
 func printContains(subnetStr, addressStr string) {
 	result := findPosition(subnetStr, addressStr)
 	position := result.position
-	contains := position.Sign() >= 0 && position.CmpAbs(result.subnet.GetCount()) < 0
+	contains := position != nil && position.Sign() >= 0 && 
+		position.CmpAbs(result.subnet.GetCount()) < 0
 	fmt.Printf("%s contains %v %t\n", result.subnet, result.address, contains)
 }
 ```
