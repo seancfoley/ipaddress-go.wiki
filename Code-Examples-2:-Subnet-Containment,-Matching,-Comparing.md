@@ -119,7 +119,7 @@ Output:
 
 &#8203;
 ## Get Position of Address in Subnet
-To find the position of an address relative to a subnet, we use the `Enumerate` method.  The method is the inverse of the `Increment` method, as shown with this pseudo-code:
+To find the position of an address relative to a subnet, use the `Enumerate` method.  The method is the inverse of the `Increment` method, as shown with this pseudo-code:
 ```
 subnet.Increment(subnet.Enumerate(address)) -> address
 subnet.Enumerate(subnet.Increment(value)) -> value
@@ -137,7 +137,7 @@ func findPosition(subnetStr, addressStr string) *positionResult {
 	}
 }
 ```
-The helper type `positionResult` illustrates how to interpret the values returned from `Enumerate`.  There are four possibilities.  The first three possibilities: below the subnet, above the subnet, or within the subnet.  The last possibility is neither above, nor below, nor within the subnet.
+The helper type `positionResult` illustrates how to interpret the values returned from `Enumerate`.  There are four possibilities.  The first three possibilities are: below the subnet, above the subnet, or within the subnet.  The last possibility is neither above, nor below, nor within the subnet.
 ```go
 type positionResult struct {
 	subnet, address *ipaddr.IPAddress
