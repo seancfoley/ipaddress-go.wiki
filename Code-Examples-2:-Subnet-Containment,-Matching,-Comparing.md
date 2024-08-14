@@ -178,10 +178,6 @@ Here are two cases where the address lies above the subnet bounds,
 followed by two cases where the address is within the subnet, 
 followed by a case where the address is neither above, below, nor within the subnet.
 ```go
-func printPosition(subnetStr, addressStr string) {
-	fmt.Println(findPosition(subnetStr, addressStr))
-}
-
 printPosition("1000::/125", "1000::15ff")
 printPosition("1000-2000::/125", "2000::15ff")
 
@@ -189,6 +185,10 @@ printPosition("1000::/125", "1000::7")
 printPosition("1000-2000::/125", "2000::7")
 
 printPosition("1000-2000::/125", "1a00::8")
+
+func printPosition(subnetStr, addressStr string) {
+	fmt.Println(findPosition(subnetStr, addressStr))
+}
 ```
 Output:
 ```
