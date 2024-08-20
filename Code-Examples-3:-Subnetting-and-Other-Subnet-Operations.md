@@ -752,9 +752,9 @@ func (block AssignedBlock) String() (str string) {
 	return
 }
 ```
-To do this, we will map the allocated subnets to instances of AssignedBlock.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing our code to be agnostic with IP-version.
+To do this, we will map the allocated subnets to instances of `AssignedBlock`.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing our code to be agnostic with IP-version.
 
-Creating type aliases will make the code simpler.
+Creating type aliases will make the code simpler.   Simply remember that the values are `AssignedBlock`, and the keys are `*ipaddr.IPAddress`.
 ```go
 type DualTriesType = ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]
 type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
