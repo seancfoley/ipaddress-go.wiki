@@ -36,17 +36,17 @@ Subnetting and Other Subnet Operations
 
 * [Iterate through Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet)  
 * [Iterate through Subnet Boundaries](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet-boundaries)
-* [From Start and End Address, Get a Minimal List of CIDR Blocks Spanning the Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-cidr-blocks-spanning-the-range)
-* [From Start and End Address, Get a Single CIDR Block Covering Both](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-single-cidr-block-covering-both)
-* [Merge a List of Addresses or Subnets into a Minimal List of CIDR Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#merge-a-list-of-addresses-or-subnets-into-a-minimal-list-of-cidr-blocks)
-* [Break a CIDR Prefix Block into Direct Component Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#break-a-cidr-prefix-block-into-direct-component-blocks)
-* [Iteratively Break a CIDR Prefix Block into Component Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iteratively-break-a-cidr-prefix-block-into-component-blocks)
+* [From Start and End Address, Get Minimal List of CIDR Blocks Spanning the Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-minimal-list-of-cidr-blocks-spanning-the-range)
+* [From Start and End Address, Get Single CIDR Block Covering Both](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-single-cidr-block-covering-both)
+* [Merge List of Addresses or Subnets into Minimal List of CIDR Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#merge-list-of-addresses-or-subnets-into-minimal-list-of-cidr-blocks)
+* [Break CIDR Prefix Block into Direct Component Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#break-cidr-prefix-block-into-direct-component-blocks)
+* [Iteratively Break CIDR Prefix Block into Component Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iteratively-break-cidr-prefix-block-into-component-blocks)
 * [Derive New Subnet from Existing CIDR Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#derive-new-subnet-from-existing-cidr-subnet)
 * [Remove Address or Subnet from Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#remove-address-or-subnet-from-subnet)
 * [Variable Length Subnetting](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#variable-length-subnetting)
 * [Automatic Subnetting](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#automatic-subnetting)
 * [Allocate Multi-Nested Equal-Size Subnet Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks)
-* [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
+* [From Start and End Address, Get Minimal List of Spanning Subnets with Single-Valued or Full-Range Segments](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-minimal-list-of-spanning-subnets-with-single-valued-or-full-range-segments)
 
 Converting to/from Other Formats
 
