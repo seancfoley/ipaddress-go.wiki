@@ -761,6 +761,8 @@ type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
 type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
 ```
 The following code allocates the subnets, adding each mapping to the tries.  The `allocateSubnets` function is IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.
+
+We want 11-bit blocks for addresses in each availability zone, 3 preceding bits designating each availability zone subnet per account, 6 preceding bits designating each account subnet per region, and the preceding prefix bits designating each cloud region subnet (4 bits with IPv4, more with IPv6).
 ```go
 func allocate() {
 	tries := &DualTriesType{}
@@ -777,13 +779,13 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 	// add the base block to the tries
 	tries.Add(block)
 
-	// we want the root ::0/0 or 0.0.0.0/0 to be a part of the hierarchy, so add it
+	// add the root ::0/0 or 0.0.0.0/0 to be a part of the hierarchy
 	tries.Add(block.SetPrefixLen(0).ToPrefixBlock())
 
-	// we decide 11-bit blocks for addresses in each availability zone,
-	// 3 preceding bits designating each availability zone subnet per account,
-	// 6 preceding bits designating each acount subnet per region,
-	// and the preceding prefix bits designating each each cloud region subnet (4 bits with IPv4, more with IPv6).
+	// 11-bit blocks for each availability zone,
+	// 3 preceding prefix bits for each availability zone,
+	// 6 preceding prefix bits for each account, 
+	// the remaining initial bits for each region
 	addrBlockSize, avZoneBlockSize, accountBlockSize := 11, 3, 6
 	totalBlockSize := addrBlockSize + avZoneBlockSize + accountBlockSize
 
@@ -892,7 +894,8 @@ The nested block allocations are clear when the trie is printed.
 Given an address range, we can first split into a minimal list of sequential blocks.  From there, we can split them further so that no segment in the final list is neither single-valued nor full-range.  As in many examples, this code works for both IPv4 and IPv6.
 ```go
 func example(lowerStr, upperStr string) {
-	lower, upper := ipaddr.NewIPAddressString(lowerStr), ipaddr.NewIPAddressString(upperStr)
+	lower, upper := ipaddr.NewIPAddressString(lowerStr),
+		ipaddr.NewIPAddressString(upperStr)
 	rng := lower.GetAddress().SpanWithRange(
 		upper.GetAddress())
 
@@ -948,7 +951,10 @@ func splitBlocks(blocks []*ipaddr.IPAddress) []*ipaddr.IPAddress {
 	return allSplits
 }
 
-func split(block *ipaddr.IPAddress, index int, allSplits []*ipaddr.IPAddress) []*ipaddr.IPAddress {
+func split(block *ipaddr.IPAddress, 
+	index int,
+	allSplits []*ipaddr.IPAddress) []*ipaddr.IPAddress {
+
 	fmt.Println("\tSplitting", block)
 	iterator := block.BlockIterator(index + 1)
 	addrs := make([]*ipaddr.IPAddress, 0, block.GetMaxSegmentValue()+1)
