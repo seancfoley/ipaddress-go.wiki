@@ -9,6 +9,7 @@
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
 * [Variable Length Subnetting](#variable-length-subnetting)
 * [Automatic Subnetting](#automatic-subnetting)
+* [Allocate multi-nested equal-size subnet blocks](#allocate-multi-nested-equal-size-subnet-blocks)
 * [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 &#8203;
@@ -706,6 +707,185 @@ Allocating subnets from [192.168.10.0/24] for blocks of size [30 20 2 2 2]
 4 192.168.10.68/30 for 2 hosts and 2 reserved addresses
 5 192.168.10.72/30 for 2 hosts and 2 reserved addresses
 ```
+
+
+&#8203;
+## Allocate multi-nested equal-size subnet blocks
+In this example we assign address blocks to subnets in cloud availability zones.
+
+Suppose we had a list of cloud accounts, and suppose we had the private blocks 10.0.0.0/8 and fd00::/64 available to use.  For each account, we wish to allocate a subnet of about 2000 addresses for each availability zone in a list of cloud regions.
+```go
+var accounts = []string{"Account A", "Account B"}
+
+type Region struct {
+	name              string
+	availabilityZones []string
+}
+
+var regions = []Region{{
+	name:              "eu-west-1",
+	availabilityZones: []string{"a", "b", "c"},
+}, {
+	name:              "ap-southeast-1",
+	availabilityZones: []string{"a", "b"},
+}}
+```
+We want to organize the addresses so there is a subnet for each region, from which we allocate subnets for each account, from which we allocate subnets for each availability zone.
+
+Each subnet would be associated with an instance of `AssignedBlock`.
+```go
+type AssignedBlock struct {
+	account,
+	region,
+	availabilityZone string
+}
+
+func (block AssignedBlock) String() (str string) {
+	if str = block.availabilityZone; str == "" {
+		if str = block.account; str == "" {
+			str = block.region // a regional subnet
+		} // else an account subnet
+	} else {
+		// an availability zone subnet
+		str = block.region + block.availabilityZone
+	}
+	return
+}
+```
+To do this, we will map the allocated subnets to instances of AssignedBlock.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing our code to be agnostic with IP-version.
+
+Creating type aliases will make the code simpler.
+```go
+type DualTriesType = ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]
+type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
+type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
+```
+The following code allocates the subnets, adding each mapping to the tries.  The `allocateSubnets` function is IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.
+```go
+func allocate() {
+	tries := &DualTriesType{}
+
+	allocateSubnets("10.0.0.0/8", accounts, regions, tries)
+	allocateSubnets("fd00::/64", accounts, regions, tries)
+
+	fmt.Println(tries)
+}
+
+func allocateSubnets(addressBlockStr string, accounts []string, regions []Region, tries *DualTriesType) {
+	block := ipaddr.NewIPAddressString(addressBlockStr).GetAddress()
+
+	// add the base block to the tries
+	tries.Add(block)
+
+	// we want the root ::0/0 or 0.0.0.0/0 to be a part of the hierarchy, so add it
+	tries.Add(block.SetPrefixLen(0).ToPrefixBlock())
+
+	// we decide 11-bit blocks for addresses in each availability zone,
+	// 3 preceding bits designating each availability zone subnet per account,
+	// 6 preceding bits designating each acount subnet per region,
+	// and the preceding prefix bits designating each each cloud region subnet (4 bits with IPv4, more with IPv6).
+	addrBlockSize, avZoneBlockSize, accountBlockSize := 11, 3, 6
+	totalBlockSize := addrBlockSize + avZoneBlockSize + accountBlockSize
+
+	// set the prefix length for the regional subnets, then create the subnet iterator
+	regionPrefixLen := block.GetBitCount() - totalBlockSize
+	block = block.SetPrefixLen(regionPrefixLen)
+	regionIterator := block.PrefixBlockIterator()
+
+	for _, region := range regions {
+		// each region gets a block
+		regionBlock := regionIterator.Next()
+
+		assignedBlock := AssignedBlock{region: region.name}
+		tries.Put(regionBlock, assignedBlock)
+
+		accountPrefixLen := regionPrefixLen + accountBlockSize
+		accountBlock := regionBlock.SetPrefixLen(accountPrefixLen)
+		accountBlockIterator := accountBlock.PrefixBlockIterator()
+
+		for _, account := range accounts {
+			// each account gets a block in each region
+			accountBlock := accountBlockIterator.Next()
+
+			assignedBlock := AssignedBlock{account: account}
+			tries.Put(accountBlock, assignedBlock)
+
+			avZonePrefixLen := accountPrefixLen + avZoneBlockSize
+			avZoneBlock := accountBlock.SetPrefixLen(avZonePrefixLen)
+			avZoneBlockIterator := avZoneBlock.PrefixBlockIterator()
+			for _, avZone := range region.availabilityZones {
+				// each availability zone is assigned a separate block
+				assignedBlock := AssignedBlock{
+					region:           region.name,
+					availabilityZone: avZone,
+				}
+				ipv4Block := avZoneBlockIterator.Next()
+				tries.Put(ipv4Block, assignedBlock)
+			}
+		}
+	}
+}
+```
+The nested block allocations are clear when the trie is printed.
+```
+○ * (36)
+├─● 0.0.0.0/0 =  (18)
+│ └─● 10.0.0.0/8 =  (17)
+│   └─○ 10.0.0.0/11 (16)
+│     ├─● 10.0.0.0/12 = eu-west-1 (9)
+│     │ └─○ 10.0.0.0/17 (8)
+│     │   ├─● 10.0.0.0/18 = Account A (4)
+│     │   │ └─○ 10.0.0.0/19 (3)
+│     │   │   ├─○ 10.0.0.0/20 (2)
+│     │   │   │ ├─● 10.0.0.0/21 = eu-west-1a (1)
+│     │   │   │ └─● 10.0.8.0/21 = eu-west-1b (1)
+│     │   │   └─● 10.0.16.0/21 = eu-west-1c (1)
+│     │   └─● 10.0.64.0/18 = Account B (4)
+│     │     └─○ 10.0.64.0/19 (3)
+│     │       ├─○ 10.0.64.0/20 (2)
+│     │       │ ├─● 10.0.64.0/21 = eu-west-1a (1)
+│     │       │ └─● 10.0.72.0/21 = eu-west-1b (1)
+│     │       └─● 10.0.80.0/21 = eu-west-1c (1)
+│     └─● 10.16.0.0/12 = ap-southeast-1 (7)
+│       └─○ 10.16.0.0/17 (6)
+│         ├─● 10.16.0.0/18 = Account A (3)
+│         │ └─○ 10.16.0.0/20 (2)
+│         │   ├─● 10.16.0.0/21 = ap-southeast-1a (1)
+│         │   └─● 10.16.8.0/21 = ap-southeast-1b (1)
+│         └─● 10.16.64.0/18 = Account B (3)
+│           └─○ 10.16.64.0/20 (2)
+│             ├─● 10.16.64.0/21 = ap-southeast-1a (1)
+│             └─● 10.16.72.0/21 = ap-southeast-1b (1)
+└─● ::/0 =  (18)
+  └─● fd00::/64 =  (17)
+    └─○ fd00::/107 (16)
+      ├─● fd00::/108 = eu-west-1 (9)
+      │ └─○ fd00::/113 (8)
+      │   ├─● fd00::/114 = Account A (4)
+      │   │ └─○ fd00::/115 (3)
+      │   │   ├─○ fd00::/116 (2)
+      │   │   │ ├─● fd00::/117 = eu-west-1a (1)
+      │   │   │ └─● fd00::800/117 = eu-west-1b (1)
+      │   │   └─● fd00::1000/117 = eu-west-1c (1)
+      │   └─● fd00::4000/114 = Account B (4)
+      │     └─○ fd00::4000/115 (3)
+      │       ├─○ fd00::4000/116 (2)
+      │       │ ├─● fd00::4000/117 = eu-west-1a (1)
+      │       │ └─● fd00::4800/117 = eu-west-1b (1)
+      │       └─● fd00::5000/117 = eu-west-1c (1)
+      └─● fd00::10:0/108 = ap-southeast-1 (7)
+        └─○ fd00::10:0/113 (6)
+          ├─● fd00::10:0/114 = Account A (3)
+          │ └─○ fd00::10:0/116 (2)
+          │   ├─● fd00::10:0/117 = ap-southeast-1a (1)
+          │   └─● fd00::10:800/117 = ap-southeast-1b (1)
+          └─● fd00::10:4000/114 = Account B (3)
+            └─○ fd00::10:4000/116 (2)
+              ├─● fd00::10:4000/117 = ap-southeast-1a (1)
+              └─● fd00::10:4800/117 = ap-southeast-1b (1)
+```
+
+
 
 &#8203;
 ## From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range
