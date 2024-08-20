@@ -773,7 +773,9 @@ func allocate() {
 	fmt.Println(tries)
 }
 
-func allocateSubnets(addressBlockStr string, accounts []string, regions []Region, tries *DualTriesType) {
+func allocateSubnets(addressBlockStr string, accounts []string, regions []Region,
+	tries *DualTriesType) {
+
 	block := ipaddr.NewIPAddressString(addressBlockStr).GetAddress()
 
 	// add the base block to the tries
