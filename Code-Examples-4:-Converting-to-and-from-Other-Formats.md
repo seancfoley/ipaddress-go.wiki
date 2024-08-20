@@ -386,7 +386,7 @@ In a [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Ex
 
 In this example, we convert the dual tries to a yaml string showing the subnet containment and mappings.
 
-The dual tries does not provide node iterators directly, but we can still get a node iterator from each individual trie.
+The dual tries `ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]` instance does not provide node iterators directly, but we can still get a node iterator from each individual trie.  Starting with the `tries` variable created in the function named `allocate` of the [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks), we create the yaml from each individual trie. 
 ```go
 builder := strings.Builder{}
 builder.WriteString("---\n")
