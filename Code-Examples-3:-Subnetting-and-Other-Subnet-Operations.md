@@ -754,18 +754,12 @@ func (block AssignedBlock) String() (str string) {
 ```
 To do this, we will map the allocated subnets to instances of `AssignedBlock`.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing our code to be agnostic with IP-version.
 
-Creating type aliases will make the code simpler.   Simply remember that the values are `AssignedBlock`, and the keys are `*ipaddr.IPAddress`.
-```go
-type DualTriesType = ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]
-type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
-type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
-```
-The following code allocates the subnets, adding each mapping to the tries.  The `allocateSubnets` function is IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.
+The following code allocates the subnets, adding each mapping to the tries.  The `allocateSubnets` function is IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.  
 
-We want 11-bit blocks for addresses in each availability zone, 3 preceding bits designating each availability zone subnet per account, 6 preceding bits designating each account subnet per region, and the preceding prefix bits designating each cloud region subnet (4 bits with IPv4, more with IPv6).
+The initial bits in the subnets' prefix designate the region, the next 6 bits designate the account, the next 3 bits designate the availability zone, and the final 11 host bits form the availability zone subnet block.
 ```go
 func allocate() {
-	tries := &DualTriesType{}
+	tries := &ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]{}
 
 	allocateSubnets("10.0.0.0/8", accounts, regions, tries)
 	allocateSubnets("fd00::/64", accounts, regions, tries)
@@ -774,7 +768,7 @@ func allocate() {
 }
 
 func allocateSubnets(addressBlockStr string, accounts []string, regions []Region,
-	tries *DualTriesType) {
+	tries *ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]) {
 
 	block := ipaddr.NewIPAddressString(addressBlockStr).GetAddress()
 
