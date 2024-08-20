@@ -381,4 +381,138 @@ Output:
 
 &#8203;
 ## Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml
+In a [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks) we produced a multi-nested trie of subnet mappings.
 
+In this example, we convert the dual tries to a yaml string showing the subnet containment and mappings.
+
+The dual tries does not provide node iterators directly, but we can still get a node iterator from each individual trie.
+```go
+builder := strings.Builder{}
+builder.WriteString("---\n")
+trieYaml(tries.GetIPv4Trie(), &builder)
+trieYaml(tries.GetIPv6Trie(), &builder)
+str := builder.String()
+fmt.Println(str)
+```
+To produce the proper nested structure in our yaml, we need each child subnet to follow each parent, but with an indentation.  We need a pre-order trie traversal.  We can use the methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) to get a node iterator with this ordering.  We only wish to show the assigned subnets (those we added ourselves), not all subnets in the trie, so from the two choices we choose `ContainingFirstIterator`.
+
+We can calculate the indentation of each yaml line by following each node to the root of the trie, to get the node depth.
+```go
+func trieYaml(trie *TrieType, out io.StringWriter) {
+	var iterator ipaddr.Iterator[*NodeType] = trie.ContainingFirstIterator(true)
+
+	// convert to a standard libary iterator and use the range operator
+	var seq iter.Seq[*NodeType] = ipaddr.StdPushIterator(iterator)
+
+	for node := range seq {
+		// The indentation of each line corresponds to the subnet depth,
+		// the number of containing subnets per subnet,
+		// which is the number of added parent nodes for each subnet.
+		parentCount := 0
+		for parent := node.GetParent(); parent != nil; parent = parent.GetParent() {
+			if parent.IsAdded() {
+				parentCount++
+			}
+		}
+		indentation := 4 * parentCount // each indent is 4 spaces
+		if indentation > len(spaces) {
+			spaces += spaces
+		}
+		out.WriteString(spaces[:indentation])
+		out.WriteString(node.GetKey().String())
+		valStr := node.GetValue().String()
+		if node.Size() > 1 && len(valStr) > 0 {
+			out.WriteString(": # ")
+		} else {
+			out.WriteString(": ")
+		}
+		out.WriteString(valStr)
+		out.WriteString("\n")
+	}
+}
+
+var spaces = "    " // 4 spaces to start, for the first indent
+```
+The yaml is as follows:
+```
+---
+0.0.0.0/0: 
+    10.0.0.0/8: 
+        10.0.0.0/12: # eu-west-1
+            10.0.0.0/18: # Account A
+                10.0.0.0/21: eu-west-1a
+                10.0.8.0/21: eu-west-1b
+                10.0.16.0/21: eu-west-1c
+            10.0.64.0/18: # Account B
+                10.0.64.0/21: eu-west-1a
+                10.0.72.0/21: eu-west-1b
+                10.0.80.0/21: eu-west-1c
+        10.16.0.0/12: # ap-southeast-1
+            10.16.0.0/18: # Account A
+                10.16.0.0/21: ap-southeast-1a
+                10.16.8.0/21: ap-southeast-1b
+            10.16.64.0/18: # Account B
+                10.16.64.0/21: ap-southeast-1a
+                10.16.72.0/21: ap-southeast-1b
+::/0: 
+    fd00::/64: 
+        fd00::/108: # eu-west-1
+            fd00::/114: # Account A
+                fd00::/117: eu-west-1a
+                fd00::800/117: eu-west-1b
+                fd00::1000/117: eu-west-1c
+            fd00::4000/114: # Account B
+                fd00::4000/117: eu-west-1a
+                fd00::4800/117: eu-west-1b
+                fd00::5000/117: eu-west-1c
+        fd00::10:0/108: # ap-southeast-1
+            fd00::10:0/114: # Account A
+                fd00::10:0/117: ap-southeast-1a
+                fd00::10:800/117: ap-southeast-1b
+            fd00::10:4000/114: # Account B
+                fd00::10:4000/117: ap-southeast-1a
+                fd00::10:4800/117: ap-southeast-1b
+
+```
+With a bit more code, we can make the iteration more efficient.  With the code above, for each and every node we print, we visit the chain of parent nodes.  We can avoid this additional traversal with each node, by caching with each parent's sub-nodes the depth.  For this caching to work, we must visit all nodes, not just the "added" nodes, so we change to `ContainingFirstAllNodeIterator`.
+```go
+func trieYaml(trie *TrieType, out io.StringWriter) {
+	iterator := trie.ContainingFirstAllNodeIterator(true)
+
+	// Convert to standard libary iterators to use the range operator.
+	pointIterator := ipaddr.NewPointCachingTrieIterator(iterator)
+	var seq iter.Seq[ipaddr.CachingTrieIteratorPosition[*NodeType]] = ipaddr.StdPushIterator(pointIterator)
+
+	for point := range seq {
+		node := point.Value()
+
+		parentCount := 0
+		if cachedDepth := point.GetCached(); cachedDepth != nil {
+			// subnet depth was previously cached
+			parentCount = cachedDepth.(int)
+		}
+
+		if node.IsAdded() { // only print added nodes
+			indentation := 4 * parentCount // each indent is 4 spaces
+			if indentation > len(spaces) {
+				spaces += spaces
+			}
+			out.WriteString(spaces[:indentation])
+			out.WriteString(node.GetKey().String())
+			valStr := node.GetValue().String()
+			if node.Size() > 1 && len(valStr) > 0 {
+				out.WriteString(": # ")
+			} else {
+				out.WriteString(": ")
+			}
+			out.WriteString(valStr)
+			out.WriteString("\n")
+			parentCount++
+		}
+
+		// cache the subnet depth with each sub-node
+		point.CacheWithLowerSubNode(parentCount)
+		point.CacheWithUpperSubNode(parentCount)
+	}
+}
+```
