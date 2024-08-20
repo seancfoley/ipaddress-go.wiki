@@ -3,6 +3,7 @@
 * [Convert to/from IPv6 Address from/to Ascii Base 85 Encoding](#convert-tofrom-ipv6-address-fromto-ascii-base-85-encoding)
 * [Convert to/from IPv4 Address from/to IPv6 Address](#convert-tofrom-ipv4-address-fromto-ipv6-address)
 * [Write/Read Addresses to/from Byte Buffer in Native Byte Order](#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
+* [Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml](#range-over-trie-iterators-of-subnet-mappings-to-produce-nested-subnet-yaml)
 
 &#8203;
 ## Convert to/from Binary String from/to IP Address 
@@ -376,3 +377,8 @@ Output:
 
 	IPv4: [1.2.3.4 127.0.0.1]
 	IPv6: [1:2:3:4:5:6:7:8 ::1]
+
+
+&#8203;
+## Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml
+
