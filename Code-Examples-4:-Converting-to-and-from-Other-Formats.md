@@ -382,7 +382,7 @@ Output:
 
 &#8203;
 ## Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml
-In a [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks) we produced a multi-nested trie of subnet mappings.
+In a [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks) we produced dual IPv4/IPv6 tries of subnet mappings.
 
 In this example, we convert the dual tries to a yaml string showing the subnet containment and mappings.
 
