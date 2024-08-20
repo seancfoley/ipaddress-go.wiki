@@ -45,6 +45,7 @@ Subnetting and Other Subnet Operations
 * [Remove Address or Subnet from Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#remove-address-or-subnet-from-subnet)
 * [Variable Length Subnetting](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#variable-length-subnetting)
 * [Automatic Subnetting](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#automatic-subnetting)
+* [Allocate Multi-Nested Equal-Size Subnet Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks)
 * [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 Converting to/from Other Formats
@@ -54,6 +55,7 @@ Converting to/from Other Formats
 * [Convert to/from IPv6 Address from/to Ascii Base 85 Encoding](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv6-address-fromto-ascii-base-85-encoding)
 * [Convert to/from IPv4 Address from/to IPv6 Address](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#convert-tofrom-ipv4-address-fromto-ipv6-address)
 * [Write/Read Addresses to/from Byte Buffer in Native Byte Order](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#writeread-addresses-tofrom-byte-buffer-in-native-byte-order)
+* [Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-4:-Converting-to-and-from-Other-Formats#range-over-trie-iterators-of-subnet-mappings-to-produce-nested-subnet-yaml)
 
 <link rel="preload" href="https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-1:-Creating,-Parsing,-Extracting-Address-Subnet-Info">
 <link rel="preload" href="https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing">
