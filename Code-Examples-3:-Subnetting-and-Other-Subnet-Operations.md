@@ -809,7 +809,7 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 			avZoneBlockIterator := avZoneBlock.PrefixBlockIterator()
 
 			for _, avZone := range region.availabilityZones {
-				// each availability zone is assigned a separate block
+				// each availability zone gets a block in each account
 				tries.Put(avZoneBlockIterator.Next(), AssignedBlock{
 					region:           region.name,
 					availabilityZone: avZone,
