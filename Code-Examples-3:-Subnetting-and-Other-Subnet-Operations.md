@@ -752,9 +752,7 @@ func (block AssignedBlock) String() (str string) {
 	return
 }
 ```
-To do this, we will map the allocated subnets to instances of `AssignedBlock`.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing our code to be agnostic with IP-version.
-
-The following code allocates the subnets, adding each mapping to the tries.  The `allocateSubnets` function is IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.  
+To do this, we will map the allocated subnets to instances of `AssignedBlock`.  To store the mappings, we will use IPv4 and IPv6 tries, which will maintain the subnet containment structure.  We will use the dual trie type `DualIPv4v6AssociativeTries`, allowing the `allocateSubnets` function to be IP-version agnostic.  At each level, given a block to be used for allocation, it adjusts the prefix length, and then dishes out blocks with a prefix block iterator.  
 
 The initial bits in the subnets' prefix designate the region, the next 6 bits designate the account, the next 3 bits designate the availability zone, and the final 11 host bits form the availability zone subnet block.
 ```go
