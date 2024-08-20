@@ -325,7 +325,8 @@ func getAddressStrings(addrStrs ...string) (res []ipaddr.IPAddressString) {
 	return
 }
 
-func filterByVersion(version ipaddr.IPVersion, ipAddrStrs []ipaddr.IPAddressString) []ipaddr.IPAddress {
+func filterByVersion(version ipaddr.IPVersion,
+	ipAddrStrs []ipaddr.IPAddressString) []ipaddr.IPAddress {
 	res := make([]ipaddr.IPAddress, 0, len(ipAddrStrs))
 	for _, str := range ipAddrStrs {
 		if str.GetIPVersion().Equal(version) {
@@ -481,7 +482,8 @@ func trieYaml(trie *TrieType, out io.StringWriter) {
 
 	// Convert to standard libary iterators to use the range operator.
 	pointIterator := ipaddr.NewPointCachingTrieIterator(iterator)
-	var seq iter.Seq[ipaddr.CachingTrieIteratorPosition[*NodeType]] = ipaddr.StdPushIterator(pointIterator)
+	var seq iter.Seq[ipaddr.CachingTrieIteratorPosition[*NodeType]]
+	seq = ipaddr.StdPushIterator(pointIterator)
 
 	for point := range seq {
 		node := point.Value()
