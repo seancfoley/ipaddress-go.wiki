@@ -384,9 +384,9 @@ Output:
 ## Range over Trie Iterators of Subnet Mappings to Produce Nested Subnet Yaml
 In a [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks) we produced dual IPv4/IPv6 tries of subnet mappings.
 
-In this example, we convert the dual tries to a yaml string showing the subnet containment and mappings.
+In this example, the dual tries are converted to a yaml string showing the subnet containment and mappings.
 
-The dual tries `ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]` instance does not provide node iterators directly, but we can still get a node iterator from each individual trie.  Starting with the `tries` variable created in the function named `allocate` of the [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks), we create the yaml from each individual trie. 
+The instance of `ipaddr.DualIPv4v6AssociativeTries[AssignedBlock]` does not provide node iterators directly, but you can still get a node iterator from each individual trie.  Starting with the `tries` variable created in the function named `allocate` of the [preceding example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#allocate-multi-nested-equal-size-subnet-blocks), the yaml is created from each individual trie. 
 ```go
 builder := strings.Builder{}
 builder.WriteString("---\n")
@@ -395,16 +395,16 @@ trieYaml(tries.GetIPv6Trie(), &builder)
 str := builder.String()
 fmt.Println(str)
 ```
-Creating type aliases will make the code simpler.   Simply remember that the mapped values are `AssignedBlock`, while the keys are `*ipaddr.IPAddress`.
+Type aliases make the code simpler.   Simply remember that the mapped values are `AssignedBlock`, while the keys are `*ipaddr.IPAddress`.
 ```go
 type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
 type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
 ```
-To produce the proper nested structure in our yaml, we need each child subnet to follow each parent, but with an indentation.  We need a pre-order trie traversal.  We can use the methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) to get a node iterator with this ordering.  We only wish to show the assigned subnets (those we added ourselves), not all subnets in the trie, so from the two choices we choose `ContainingFirstIterator`.
+For the proper nested structure in the yaml, each child subnet follows each parent, but with an indentation.  This requires a pre-order trie traversal.  The methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) provide a node iterator with this ordering.  Needing to show only the assigned subnets, not all subnets in the trie, you can avoid iterating all nodes by using `ContainingFirstIterator`.
 
-We use the [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators) by converting the iterator to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator.
+The iterator is converted to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator to be able to use the Go 1.23 [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators).
 
-We can calculate the indentation of each yaml line by following each node to the root of the trie, to get the node depth.
+The indentation of each yaml line is calculated by following each iterated node to the root of the trie, to get that node's depth.
 ```go
 func trieYaml(trie *TrieType, out io.StringWriter) {
 	var iterator ipaddr.Iterator[*NodeType] = trie.ContainingFirstIterator(true)
@@ -482,7 +482,7 @@ The yaml follows:
                 fd00::10:4800/117: ap-southeast-1b
 
 ```
-With a bit more code, we can make the iteration more efficient.  With the code above, for each and every node we print, we visit the chain of parent nodes.  We can avoid this additional traversal with each node, by caching the depth with each parent's sub-nodes.  For this caching to work, we must visit all nodes, not just the "added" nodes, so we change to `ContainingFirstAllNodeIterator`.
+The iteration can be made more efficient with a bit more code.  With the code above, the chain of parent nodes is visited with every node iteration.  Caching the depth with each parent's sub-nodes avoids makes that unnecessary.  For the caching to be pervasive across the trie iteration, all nodes must be visited, not just the "added" nodes, so it becomes necessary to use `ContainingFirstAllNodeIterator`.
 ```go
 func trieYaml(trie *TrieType, out io.StringWriter) {
 	iterator := trie.ContainingFirstAllNodeIterator(true)
