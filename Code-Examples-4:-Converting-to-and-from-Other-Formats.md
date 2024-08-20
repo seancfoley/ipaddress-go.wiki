@@ -397,6 +397,8 @@ fmt.Println(str)
 ```
 To produce the proper nested structure in our yaml, we need each child subnet to follow each parent, but with an indentation.  We need a pre-order trie traversal.  We can use the methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) to get a node iterator with this ordering.  We only wish to show the assigned subnets (those we added ourselves), not all subnets in the trie, so from the two choices we choose `ContainingFirstIterator`.
 
+We use the [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators) by converting the iterator to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator.
+
 We can calculate the indentation of each yaml line by following each node to the root of the trie, to get the node depth.
 ```go
 func trieYaml(trie *TrieType, out io.StringWriter) {
