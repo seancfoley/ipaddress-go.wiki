@@ -434,7 +434,7 @@ func trieYaml(trie *TrieType, out io.StringWriter) {
 
 var spaces = "    " // 4 spaces to start, for the first indent
 ```
-The yaml is as follows:
+The yaml follows:
 ```
 ---
 0.0.0.0/0: 
