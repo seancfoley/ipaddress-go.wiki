@@ -9,7 +9,7 @@
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
 * [Variable Length Subnetting](#variable-length-subnetting)
 * [Automatic Subnetting](#automatic-subnetting)
-* [Allocate multi-nested equal-size subnet blocks](#allocate-multi-nested-equal-size-subnet-blocks)
+* [Allocate Multi-Nested Equal-Size Subnet Blocks](#allocate-multi-nested-equal-size-subnet-blocks)
 * [From Start and End Address, Get a Minimal List of Spanning Subnets, each with Segments either Single-Valued or Full-Range](#from-start-and-end-address-get-a-minimal-list-of-spanning-subnets-each-with-segments-either-single-valued-or-full-range)
 
 &#8203;
@@ -710,7 +710,7 @@ Allocating subnets from [192.168.10.0/24] for blocks of size [30 20 2 2 2]
 
 
 &#8203;
-## Allocate multi-nested equal-size subnet blocks
+## Allocate Multi-Nested Equal-Size Subnet Blocks
 In this example we assign address blocks to subnets in cloud availability zones.
 
 Suppose we had a list of cloud accounts, and suppose we had the private blocks 10.0.0.0/8 and fd00::/64 available to use.  For each account, we wish to allocate a subnet of about 2000 addresses for each availability zone in a list of cloud regions.
