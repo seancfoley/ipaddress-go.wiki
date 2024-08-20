@@ -35,7 +35,7 @@ Subnet or Range Containment, Matching, and Comparing
 Subnetting and Other Subnet Operations
 
 * [Iterate through Subnet](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet)  
-* [Iterate through Subnet Boundaries](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-through-subnet-boundaries)
+* [Iterate at Subnet Boundaries](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#iterate-at-subnet-boundaries)
 * [From Start and End Address, Get Minimal List of CIDR Blocks Spanning the Range](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-minimal-list-of-cidr-blocks-spanning-the-range)
 * [From Start and End Address, Get Single CIDR Block Covering Both](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#from-start-and-end-address-get-single-cidr-block-covering-both)
 * [Merge List of Addresses or Subnets into Minimal List of CIDR Blocks](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-3:-Subnetting-and-Other-Subnet-Operations#merge-list-of-addresses-or-subnets-into-minimal-list-of-cidr-blocks)
