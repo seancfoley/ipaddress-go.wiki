@@ -395,6 +395,11 @@ trieYaml(tries.GetIPv6Trie(), &builder)
 str := builder.String()
 fmt.Println(str)
 ```
+Creating type aliases will make the code simpler.   Simply remember that the mapped values are `AssignedBlock`, while the keys are `*ipaddr.IPAddress`.
+```go
+type TrieType = ipaddr.AssociativeTrie[*ipaddr.IPAddress, AssignedBlock]
+type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
+```
 To produce the proper nested structure in our yaml, we need each child subnet to follow each parent, but with an indentation.  We need a pre-order trie traversal.  We can use the methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) to get a node iterator with this ordering.  We only wish to show the assigned subnets (those we added ourselves), not all subnets in the trie, so from the two choices we choose `ContainingFirstIterator`.
 
 We use the [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators) by converting the iterator to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator.
