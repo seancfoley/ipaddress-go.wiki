@@ -793,9 +793,7 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 	for _, region := range regions {
 		// each region gets a block
 		regionBlock := regionIterator.Next()
-
-		assignedBlock := AssignedBlock{region: region.name}
-		tries.Put(regionBlock, assignedBlock)
+		tries.Put(regionBlock, AssignedBlock{region: region.name})
 
 		accountPrefixLen := regionPrefixLen + accountBlockSize
 		accountBlock := regionBlock.SetPrefixLen(accountPrefixLen)
@@ -804,21 +802,18 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 		for _, account := range accounts {
 			// each account gets a block in each region
 			accountBlock := accountBlockIterator.Next()
-
-			assignedBlock := AssignedBlock{account: account}
-			tries.Put(accountBlock, assignedBlock)
+			tries.Put(accountBlock, AssignedBlock{account: account})
 
 			avZonePrefixLen := accountPrefixLen + avZoneBlockSize
 			avZoneBlock := accountBlock.SetPrefixLen(avZonePrefixLen)
 			avZoneBlockIterator := avZoneBlock.PrefixBlockIterator()
+
 			for _, avZone := range region.availabilityZones {
 				// each availability zone is assigned a separate block
-				assignedBlock := AssignedBlock{
+				tries.Put(avZoneBlockIterator.Next(), AssignedBlock{
 					region:           region.name,
 					availabilityZone: avZone,
-				}
-				ipv4Block := avZoneBlockIterator.Next()
-				tries.Put(ipv4Block, assignedBlock)
+				})
 			}
 		}
 	}
