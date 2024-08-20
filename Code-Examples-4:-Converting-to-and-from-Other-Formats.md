@@ -477,7 +477,7 @@ The yaml follows:
                 fd00::10:4800/117: ap-southeast-1b
 
 ```
-With a bit more code, we can make the iteration more efficient.  With the code above, for each and every node we print, we visit the chain of parent nodes.  We can avoid this additional traversal with each node, by caching with each parent's sub-nodes the depth.  For this caching to work, we must visit all nodes, not just the "added" nodes, so we change to `ContainingFirstAllNodeIterator`.
+With a bit more code, we can make the iteration more efficient.  With the code above, for each and every node we print, we visit the chain of parent nodes.  We can avoid this additional traversal with each node, by caching the depth with each parent's sub-nodes.  For this caching to work, we must visit all nodes, not just the "added" nodes, so we change to `ContainingFirstAllNodeIterator`.
 ```go
 func trieYaml(trie *TrieType, out io.StringWriter) {
 	iterator := trie.ContainingFirstAllNodeIterator(true)
