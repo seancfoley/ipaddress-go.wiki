@@ -525,3 +525,4 @@ func trieYaml(trie *TrieType, out io.StringWriter) {
 	}
 }
 ```
+This produces yaml identical to the yaml shown above.
