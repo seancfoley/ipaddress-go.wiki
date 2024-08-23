@@ -448,38 +448,38 @@ The yaml follows:
     10.0.0.0/8: 
         10.0.0.0/12: # eu-west-1
             10.0.0.0/18: # Account A
-                10.0.0.0/21: eu-west-1a
-                10.0.8.0/21: eu-west-1b
-                10.0.16.0/21: eu-west-1c
+                10.0.0.0/21: Account A eu-west-1a
+                10.0.8.0/21: Account A eu-west-1b
+                10.0.16.0/21: Account A eu-west-1c
             10.0.64.0/18: # Account B
-                10.0.64.0/21: eu-west-1a
-                10.0.72.0/21: eu-west-1b
-                10.0.80.0/21: eu-west-1c
+                10.0.64.0/21: Account B eu-west-1a
+                10.0.72.0/21: Account B eu-west-1b
+                10.0.80.0/21: Account B eu-west-1c
         10.16.0.0/12: # ap-southeast-1
             10.16.0.0/18: # Account A
-                10.16.0.0/21: ap-southeast-1a
-                10.16.8.0/21: ap-southeast-1b
+                10.16.0.0/21: Account A ap-southeast-1a
+                10.16.8.0/21: Account A ap-southeast-1b
             10.16.64.0/18: # Account B
-                10.16.64.0/21: ap-southeast-1a
-                10.16.72.0/21: ap-southeast-1b
+                10.16.64.0/21: Account B ap-southeast-1a
+                10.16.72.0/21: Account B ap-southeast-1b
 ::/0: 
     fd00::/64: 
         fd00::/108: # eu-west-1
             fd00::/114: # Account A
-                fd00::/117: eu-west-1a
-                fd00::800/117: eu-west-1b
-                fd00::1000/117: eu-west-1c
+                fd00::/117: Account A eu-west-1a
+                fd00::800/117: Account A eu-west-1b
+                fd00::1000/117: Account A eu-west-1c
             fd00::4000/114: # Account B
-                fd00::4000/117: eu-west-1a
-                fd00::4800/117: eu-west-1b
-                fd00::5000/117: eu-west-1c
+                fd00::4000/117: Account B eu-west-1a
+                fd00::4800/117: Account B eu-west-1b
+                fd00::5000/117: Account B eu-west-1c
         fd00::10:0/108: # ap-southeast-1
             fd00::10:0/114: # Account A
-                fd00::10:0/117: ap-southeast-1a
-                fd00::10:800/117: ap-southeast-1b
+                fd00::10:0/117: Account A ap-southeast-1a
+                fd00::10:800/117: Account A ap-southeast-1b
             fd00::10:4000/114: # Account B
-                fd00::10:4000/117: ap-southeast-1a
-                fd00::10:4800/117: ap-southeast-1b
+                fd00::10:4000/117: Account B ap-southeast-1a
+                fd00::10:4800/117: Account B ap-southeast-1b
 
 ```
 The iteration can be made more efficient with a bit more code.  With the code above, the chain of parent nodes is visited with every node iteration.  Caching the depth with each parent's sub-nodes avoids those traversals.  For the caching to be pervasive across the trie iteration, all nodes must be visited, not just the "added" nodes, so it becomes necessary to use `ContainingFirstAllNodeIterator`.
