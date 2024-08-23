@@ -747,7 +747,7 @@ func (block AssignedBlock) String() (str string) {
 		} // else an account subnet
 	} else {
 		// an availability zone subnet
-		str = block.region + block.availabilityZone
+		str = block.account + " " + block.region + block.availabilityZone
 	}
 	return
 }
@@ -811,6 +811,7 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 				tries.Put(avZoneBlockIterator.Next(), AssignedBlock{
 					region:           region.name,
 					availabilityZone: avZone,
+					account:          account,
 				})
 			}
 		}
