@@ -402,7 +402,7 @@ type NodeType = ipaddr.AssociativeTrieNode[*ipaddr.IPAddress, AssignedBlock]
 ```
 For the proper nested structure in the yaml, each child subnet follows each parent, but with an indentation.  This requires a [pre-order trie traversal](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie).  The methods [`ContainingFirstIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstIterator) or [`ContainingFirstAllNodeIterator`](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Trie.ContainingFirstAllNodeIterator) provide a node iterator with this ordering.  Needing to show only the assigned subnets, not all subnets in the trie, `ContainingFirstIterator` is sufficient.
 
-The iterator is converted to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator to be able to use the Go 1.23 [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators).
+The iterator is converted to a standard library [iter.Seq](https://pkg.go.dev/iter#Seq) iterator to use the Go 1.23 [range loop on iterator functionality](https://pkg.go.dev/iter#hdr-Iterators).
 
 The indentation of each yaml line is calculated by following each iterated node to the root of the trie, to get that node's depth.
 ```go
