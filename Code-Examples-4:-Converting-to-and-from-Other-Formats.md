@@ -487,7 +487,7 @@ The iteration can be made more efficient with a bit more code.  With the code ab
 func trieYaml(trie *TrieType, out io.StringWriter) {
 	iterator := trie.ContainingFirstAllNodeIterator(true)
 
-	// Convert to standard libary iterators to use the range operator.
+	// convert to standard libary iterators to use the range operator
 	pointIterator := ipaddr.NewPointCachingTrieIterator(iterator)
 	var seq iter.Seq[ipaddr.CachingTrieIteratorPosition[*NodeType]]
 	seq = ipaddr.StdPushIterator(pointIterator)
