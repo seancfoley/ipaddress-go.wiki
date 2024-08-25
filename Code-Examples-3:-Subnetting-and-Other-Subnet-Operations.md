@@ -785,8 +785,8 @@ func allocateSubnets(addressBlockStr string, accounts []string, regions []Region
 
 	// set the prefix length for the regional subnets, then create the subnet iterator
 	regionPrefixLen := block.GetBitCount() - totalBlockSize
-	block = block.SetPrefixLen(regionPrefixLen)
-	regionIterator := block.PrefixBlockIterator()
+	regionBlocks := block.SetPrefixLen(regionPrefixLen)
+	regionIterator := regionBlocks.PrefixBlockIterator()
 
 	for _, region := range regions {
 		// each region gets a block
