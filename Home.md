@@ -5,7 +5,7 @@
 * See a [list of users of the Java library](https://github.com/seancfoley/IPAddress/wiki)
 
 ##
-This is a list of some of the users of this library.  There are [others listed on pkg.go.dev](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr?tab=importedby).
+This is a list of some of the users of this library.  There are [others listed on pkg.go.dev](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr?tab=importedby) and others in the [list of dependents](https://github.com/seancfoley/ipaddress-go/network/dependents).
 * [Amazon](https://www.amazon.com/)
 * [Antrea](https://antrea.io/) nephe
 * [ByteDance](https://www.bytedance.com/)
