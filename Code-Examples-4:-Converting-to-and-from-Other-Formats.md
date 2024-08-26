@@ -167,8 +167,10 @@ func (flags *ConversionFlags) ToIPv6(ipv4Address *ipaddr.IPv4Address) *ipaddr.IP
 		segs = make([]*ipaddr.IPv6AddressSegment, ipaddr.IPv6SegmentCount)
 		segs[0] = ipaddr.NewIPv6Segment(0x2001)
 		segs[1] = zero
-		segs[2], _ = flags.teredoServer.GetSegment(0).Join(flags.teredoServer.GetSegment(1))
-		segs[3], _ = flags.teredoServer.GetSegment(2).Join(flags.teredoServer.GetSegment(3))
+		segs[2], _ = flags.teredoServer.GetSegment(0).
+			Join(flags.teredoServer.GetSegment(1))
+		segs[3], _ = flags.teredoServer.GetSegment(2).
+			Join(flags.teredoServer.GetSegment(3))
 		segs[4] = ipaddr.NewIPv6Segment(flags.teredoFlags)
 		segs[5] = ipaddr.NewIPv6Segment(^flags.teredoPort)
 		embeddedVal := ^ipv4Address.Uint32Value()
