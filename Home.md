@@ -21,4 +21,5 @@ This is a list of some of the users of this library.  There are [others listed o
 * [Pacific Northwest National Laboratory](https://www.pnnl.gov/)
 * [Paraglider](https://paragliderproject.io/)
 * [SAP](https://www.sap.com/index.html)
+* [Sumo Logic](https://www.sumologic.com/) sumologic-otel-collector
 * [Wise](https://wise.com/)
