@@ -458,7 +458,7 @@ converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 
 &#8203;
 ## Variable Length Subnetting
-In this example is code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and [here](http://www.utez.edu.mx/curriculas/ccna3_EN/en-knet-311053022539739/ccna3theme/ccna3/pdf/knet-ESAWh5MBCQKBSXEg/CCNA3_lab_inst_1_1_4_en.pdf) as well as the calculator shown [here](https://subnettingpractice.com/vlsm.html).
+In this example is code that can produce the subnetting shown in some online examples of subnetting, [here](https://study-ccna.com/variable-length-subnet-mask-vlsm/) and the calculator shown [here](https://subnettingpractice.com/vlsm.html).
 
 For the quick and easy solution see the [next example](#automatic-subnetting). This example shows a longer solution that can be customized.
 
