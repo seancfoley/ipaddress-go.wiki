@@ -27,4 +27,5 @@ This is a list of some of the users of this library.  There are [others listed o
 * [SAP](https://www.sap.com/index.html)
 * [SSL Search](https://medium.com/@harsh8v/ssl-search-a-tool-to-identify-infrastructure-and-discover-attack-surfaces-449c83269574)
 * [Sumo Logic](https://www.sumologic.com/) sumologic-otel-collector
+* [Target](https://www.target.com/)
 * [Wise](https://wise.com/)
