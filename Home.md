@@ -20,6 +20,7 @@ This is a list of some of the users of this library.  There are [others listed o
 * [influxdata](https://www.influxdata.com/) [telegraf](https://www.influxdata.com/time-series-platform/telegraf/)
 * [kitty](https://sw.kovidgoyal.net/kitty/)
 * [kloudlite](https://kloudlite.io/)
+* [Microsoft](https://www.microsoft.com/) [Trident](https://github.com/microsoft/trident)
 * [Netcracker](https://www.netcracker.com/)
 * [Netmaker](http://netmaker.io/)
 * [Oracle](https://www.oracle.com/) Oracle Cloud Native Environment
