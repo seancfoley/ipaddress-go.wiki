@@ -1440,13 +1440,13 @@ Previous examples showed that you can use tries for sets,
 and associative address tries for maps, with the elements or keys being addresses or CIDR prefix blocks, using a bitwise comparison between any two prefix blocks or individual addresses.  The preceding example showed some additional comparisons available for address items in general.
 
 However, such address item types are [not comparable with Go language operators](https://go.dev/ref/spec#Comparison_operators).
-In fact, Go's [standard SDK types in the net package](https://golang.org/pkg/net) net.IP, net.IPAddr, net.IPMask, net.IPNet, net.TCPAddr, and net.UDPAddr, are also not comparable with Go language operators.
+In fact, Go's [standard SDK types in the net package](https://golang.org/pkg/net) `net.IP`, `net.IPAddr`, `net.IPMask`, `net.IPNet`, `net.TCPAddr`, and `net.UDPAddr`, are also not comparable with Go language operators.
 This means [none of these types can be used as keys for Go's built-in map type](https://go.dev/doc/effective_go#maps).
 
 Instead, you can use the key types associated with the address and range types in this library.
 
 Here we show how to use keys to create maps (and thus sets).
-The built-in maps are hash maps, so here we create a hash set of them using their associated keys.  We create an IPv6Address set type as follows:
+The built-in maps are hash maps, so here we create a hash set of them using their associated keys.  We create an `IPv6Address` set type as follows:
 ```go
 type IPv6Set struct {
 	elements map[ipaddr.IPv6AddressKey]struct{}
@@ -1473,7 +1473,7 @@ func (set IPv6Set) String() string {
 	return fmt.Sprint(set.Elements())
 }
 ```
-Starting with the list of IPv6 addresses ipv6Addrs from the previous example, we create an example IPv6 address set.
+Starting with the list of IPv6 addresses `ipv6Addrs` from the previous example, we create an example IPv6 address set.
 ```go
 ipv6Set := IPv6Set{make(map[ipaddr.IPv6AddressKey]struct{})}
 for _, addr := range ipv6Addrs {
@@ -1499,7 +1499,7 @@ Output:
 set contains ffff::aaaa false
 set contains 2001:4801:7825:103:be76:4eff:fe10:2e49 true
 ```
-Any address in the library can be converted to an address of the base type Address, and that type provides AddressKey map keys, so that is the type to use for a map using any address as keys.  For a map using any IP address as keys, you can choose IPAddressKey.  We create an IP-version agnostic set type as follows:
+Any address in the library can be converted to an address of the base type `Address`, and that type provides `AddressKey` map keys, so that is the type to use for a map using any address as keys.  For a map using any IP address as keys, you can choose `IPAddressKey`.  We create an IP-version agnostic set type as follows:
 ```go
 type IPSet struct {
 	elements map[ipaddr.IPAddressKey]*ipaddr.IPAddress
@@ -1526,7 +1526,7 @@ func (set IPSet) String() string {
 	return fmt.Sprint(set.Elements())
 }
 ```
-Here we convert all addresses and blocks from the ipAddrs slice in the previous example to the IPAddress type, in order to populate a larger version-agnostic set.
+Here we convert all addresses and blocks from the `ipAddrs` slice in the previous example to the `IPAddress` type, in order to populate a larger version-agnostic set.
 ```go
 ipSet := IPSet{make(map[ipaddr.IPAddressKey]*ipaddr.IPAddress)}
 for _, addr := range ipAddrs {
