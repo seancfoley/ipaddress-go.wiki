@@ -18,6 +18,7 @@ This is a list of some of the users of this library.  There are [others listed o
 * [Huawei](https://www.huawei.com/)
 * [IBM](https://www.ibm.com/)
 * [influxdata](https://www.influxdata.com/) [telegraf](https://www.influxdata.com/time-series-platform/telegraf/)
+* [Kagi](https://kagi.com/)
 * [kitty](https://sw.kovidgoyal.net/kitty/)
 * [kloudlite](https://kloudlite.io/)
 * [Microsoft](https://www.microsoft.com/) [Trident](https://github.com/microsoft/trident)
@@ -26,6 +27,7 @@ This is a list of some of the users of this library.  There are [others listed o
 * [Oracle](https://www.oracle.com/) Oracle Cloud Native Environment
 * [Pacific Northwest National Laboratory](https://www.pnnl.gov/)
 * [Paraglider](https://paragliderproject.io/)
+* [Salesforce](https://www.salesforce.com/)
 * [SAP](https://www.sap.com/index.html)
 * [SSL Search](https://medium.com/@harsh8v/ssl-search-a-tool-to-identify-infrastructure-and-discover-attack-surfaces-449c83269574)
 * [Sumo Logic](https://www.sumologic.com/) sumologic-otel-collector
