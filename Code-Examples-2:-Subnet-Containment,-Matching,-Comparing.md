@@ -1101,9 +1101,9 @@ ipv6BlockStrs := []string{
 	"2620:119:53::53",
 }
 		
-blocks := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
+ipv6Blocks := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
 for _, str := range ipv6BlockStrs {
-	blocks = append(blocks, ipaddr.NewIPAddressString(str).GetAddress())
+	ipv6Blocks = append(ipv6Blocks, ipaddr.NewIPAddressString(str).GetAddress())
 }
 ```
 Our example block to check for intersection is 2001:4800:7825:103:be76:4000::/84
@@ -1115,7 +1115,7 @@ One way is to simply iterate through the prefix blocks and addresses:
 containing := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
 contained := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
 
-for _, block := range blocks {
+for _, block := range ipv6Blocks {
 	if block.Contains(candidate) {
 		containing = append(containing, block)
 	} else if candidate.Contains(block) {
@@ -1136,7 +1136,7 @@ Create a trie with all the addresses, and use that to check for containment.
 ```go
 trie := ipaddr.AddressTrie{}
 
-for _, block := range blocks {
+for _, block := range ipv6Blocks {
 	trie.Add(block.ToAddressBase())
 }
 containingBlocks := trie.ElementsContaining(candidate.ToAddressBase())
