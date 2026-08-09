@@ -1063,7 +1063,7 @@ Given a list of CIDR blocks and addresses, we find which ones intersect with a g
 With CIDR blocks, intersection means either containment or equality.
 In other words, if two blocks intersect, then they are either the same, or one is contained in the other.
 
-We start with some blocks and addresses:
+We start with some CIDR prefix blocks and addresses:
 ```go
 ipv6BlockStrs := []string{
 	"2001:4860:4860::8888",
@@ -1110,7 +1110,7 @@ Our example block to check for intersection is 2001:4800:7825:103:be76:4000::/84
 ```go
 candidate := ipaddr.NewIPAddressString("2001:4800:7825:103:be76:4000::/84").GetAddress()	
 ```
-One way is to simply iterate through the ranges:
+One way is to simply iterate through the prefix blocks and addresses:
 ```go
 containing := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
 contained := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
