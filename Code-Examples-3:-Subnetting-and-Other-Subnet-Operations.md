@@ -254,11 +254,11 @@ func adjustBlock(original string, bitShift int) {
 	subnet := ipaddr.NewIPAddressString(original).GetAddress()
 	newSubnets := subnet.SetPrefixLen(subnet.GetPrefixLen().Len() + bitShift)
 	subnetSet := make([]*ipaddr.IPAddress, 0, newSubnets.GetPrefixCount().Uint64())
-	iterator := newSubnets.PrefixBlockIterator()
-	for next := iterator.Next(); next != nil; next = iterator.Next() {
+	iterator := ipaddr.StdPushIterator(newSubnets.PrefixBlockIterator())
+	for next := range iterator {
 		subnetSet = append(subnetSet, next)
 	}
-	fmt.Printf("original block: %v\nprefix length increased by %d: %v\nsubnets: %v\n\n",
+	fmt.Printf("original block: %v\nprefix length increased by %d: %v\nsubnets: %v\n",
 		subnet, bitShift, newSubnets, subnetSet)
 }
 ```
