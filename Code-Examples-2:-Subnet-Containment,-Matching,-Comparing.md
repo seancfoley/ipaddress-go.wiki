@@ -926,7 +926,7 @@ and here are the two collections being intersected when using containment tries:
       ├─● 2a00::/13 (41538374868278621028243970633760768)
       └─● 2a08:: (1)
 ```
-Both collections contain the same addresses, but the underlying data structures are not the same.
+Both pairs of collections contain the same addresses, but the underlying data structures are not the same.
 
 
 ### *Option 5: Use In-place Intersection with Sequential Range List*
