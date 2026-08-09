@@ -1234,7 +1234,7 @@ Because the IPAddressSeqRangeSet type is backed by a Go map, which is a hash map
 
 &#8203;
 ## Select Address Closest to Arbitrary Address
-We reuse the IPv4 addresses in the variable `ipv4AddrStrs` in a [previous example](#select-cidr-prefix-block-subnets-containing-an-address).  We will show different ways to find the address in the list closest to the 190.0.0.0 address.
+We reuse the IPv4 addresses in the variable `ipv4AddrStrs` in a [previous example](#select-cidr-prefix-block-subnets-containing-an-address).  We will show different ways to find the address in the list closest but not equal to the 190.0.0.0 address.
 ```go
 ipAddresses := make([]*ipaddr.IPAddress, 0, len(ipv4AddrStrs))
 for _, str := range ipv4AddrStrs {
@@ -1250,14 +1250,15 @@ One way is to check the distance to each and every address, to find the closest.
 fmt.Println(eachNear(ipAddresses, candidate))
 
 func eachNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
-	currentClosest := addresses[0]
-	distance := candidate.Enumerate(currentClosest)
-	currentDistance := distance.Abs(distance)
-	addresses = addresses[1:]
+	var currentClosest *ipaddr.IPAddress
+	var currentDistance *big.Int
 	for _, addr := range addresses {
-		distance = candidate.Enumerate(addr)
+		distance := candidate.Enumerate(addr)
+		if distance.Sign() == 0 {
+			continue // exact match
+		}
 		distance.Abs(distance)
-		if distance.CmpAbs(currentDistance) < 0 {
+		if currentDistance == nil || distance.CmpAbs(currentDistance) < 0 {
 			currentClosest = addr
 			currentDistance = distance
 		}
@@ -1283,12 +1284,21 @@ func listNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipadd
 		return a.Compare(b)
 	}
 	slices.SortFunc(addresses, compFunc)
+	size := len(addresses)
 	index, found := slices.BinarySearchFunc(addresses, candidate, compFunc)
 	if found {
 		// exact match
-		return addresses[index]
+		if index == 0 {
+			if size > 1 {
+				return addresses[1]
+			}
+			// no address other than candidate in list
+			return nil
+		} else if index == size-1 {
+			return addresses[index-1]
+		}
+		return closest(candidate, addresses[index-1], addresses[index+1])
 	}
-	size := len(addresses)
 	if index == 0 {
 		// lowest address
 		return addresses[0]
