@@ -868,7 +868,7 @@ The addresses are:
 2a00:5a60::ad1:ff
 2a00:5a60::ad2:ff
 ```
-While the above two options look similar so far, here are the two collections being intersected (use `fmt.Print` to see this yourself) when using sequential range lists.  Each range in each list is shown as `a -> b`, with each range separated by spaces:
+While the above two options look similar, here are the two collections being intersected in `intersectWithCollection` (use `fmt.Print` to see this yourself) when using sequential range lists.  Each range in each list is shown as `a -> b`, with each range separated by spaces:
 ```
 [2001:4800:780e:510:a8cf:392e:ff04:8982 -> 2001:4800:780e:510:a8cf:392e:ff04:8982 2001:4801:7825:103:be76:4eff:fe10:2e49 -> 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 -> 2001:4860:4860::8844 2001:4860:4860::8888 -> 2001:4860:4860::8888 2606:4700:4700::1001 -> 2606:4700:4700::1001 2606:4700:4700::1111 -> 2606:4700:4700::1111 2620:74:1b::1:1 -> 2620:74:1b::1:1 2620:74:1c::2:2 -> 2620:74:1c::2:2 2620:fe::9 -> 2620:fe::9 2620:fe::fe -> 2620:fe::fe 2620:119:35::35 -> 2620:119:35::35 2620:119:53::53 -> 2620:119:53::53 2a00:5a60::ad1:ff -> 2a00:5a60::ad1:ff 2a00:5a60::ad2:ff -> 2a00:5a60::ad2:ff 2a0d:2a00:1::2 -> 2a0d:2a00:1::2 2a0d:2a00:2::2 -> 2a0d:2a00:2::2]
 
