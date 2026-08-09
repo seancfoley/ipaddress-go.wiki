@@ -1351,7 +1351,9 @@ Output:
 ### *Options 4 and 5: Binary Search a Collection*
 The following function uses generic types to search with either one of the collection options:
 ```go
-func collectionNear[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](addresses []E, candidate E) E {
+func collectionNear[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](
+	addresses []E, candidate E) E {
+	
 	var collection S
 
 	//  initialize the pointer types satisfying the collection constraint to point to new collections
