@@ -30,6 +30,13 @@ The call to `WithoutPrefixLen` is optional, it removes the prefix length from th
 192.168.1.1
 192.168.1.2
 ```
+The [iterators in this library](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#Iterator) are "pull" iterators.  [Some](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#IteratorWithRemove) provide a `Remove` operation.  Note that any iterator in this library can be converted to a standard library push iterator easily using [StdPushIterator](https://pkg.go.dev/github.com/seancfoley/ipaddress-go/ipaddr#StdPushIterator).  This code using the `range` operator below is equivalent to the iteration above:
+```go
+var stdIterator iter.Seq[*ipaddr.IPAddress] = ipaddr.StdPushIterator(subnet.Iterator())
+for next := range stdIterator {
+	fmt.Println(next)
+}
+```
 Here we iterate through all, but print only beginning and end. 
 ```go
 show("192.168.5.0/24")
