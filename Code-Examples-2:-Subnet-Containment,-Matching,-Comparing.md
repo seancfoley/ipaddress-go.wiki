@@ -661,6 +661,8 @@ All matching prefixes:
 
 &#8203;
 ## Select Addresses and Subnets within Arbitrary Address Range
+From a list of addresses or subnets, we wish to find those in the list that fall within an arbitrary address range.
+
 Starting with a list of address strings, we convert to addresses.  They will be the addresses used for the example.
 ```go
 var ipv6AddrStrs = []string{
@@ -683,7 +685,8 @@ The arbitrary address range we choose for the example is 2610:: to 2a08::, so we
 low := ipaddr.NewIPAddressString("2610::").GetAddress().ToIPv6()
 high := ipaddr.NewIPAddressString("2a08::").GetAddress().ToIPv6()
 ```
-The simplest way is to simply sort in place in the slice.  Once sorted, we can iterate through the slice first comparing with the lower bound of our range, and then the upper:
+### *Option 1: Loop through Sorted Array*
+The most direct way is to sort the list.  Once sorted, we can iterate through the slice first comparing with the lower bound of our range, and then the upper:
 ```go
 sort.Slice(addresses, func(i, j int) bool {
 	return addresses[i].Compare(addresses[j]) < 0
@@ -713,6 +716,7 @@ The addresses are:
 2a00:5a60::ad1:ff
 2a00:5a60::ad2:ff
 ```
+### *Option 2: Use an Address Trie*
 Another way is to use an address trie.  Create an address trie and add the addresses to it.
 ```go
 addressTrie := ipaddr.IPv6AddressTrie{}
@@ -811,6 +815,86 @@ The compact trie view is:
 ├─● 2a00:5a60::ad1:ff
 └─● 2a00:5a60::ad2:ff
 ```
+### *Options 3 and 4: Use Collection Intersection*
+A third and fourth option is to use collection intersection with either one of the two collection options.  The generic function `intersectWithCollection` allows us to choose which collection option we use.
+```go
+func intersectWithCollection[S ipaddr.IPAddressCollConstraint[S, T], T ipaddr.IPAddressTypeConstraint[T]](addrs []T, lowerBound, upperBound T) {
+	var collection1, collection2 S
+
+	//  initialize the pointer types satisfying the collection constraint to point to new collections
+	collection1, collection2 = collection1.NewEmpty(), collection2.NewEmpty()
+
+	// populate one collection with the addresses
+	for _, addr := range addrs {
+		collection1.Add(addr)
+	}
+	// populate the other collection with the sequential range
+	collection2.AddSeqRange(lowerBound.SpanWithRange(upperBound))
+
+	result := collection1.IntersectIntoNew(collection2)
+	for resAddr := range ipaddr.StdPushIterator(result.Iterator()) {
+		fmt.Println(resAddr)
+	}
+	fmt.Println()
+}
+```
+Intersect with a pair of sequential range list collections or a pair of containment trie collections.  Either way, the address type T is `*ipaddr.IPv6Address`.
+```go
+fmt.Println("The addresses are:")
+intersectWithCollection[*ipaddr.IPv6AddressSeqRangeList](addresses, low, high)
+
+fmt.Println("The addresses are:")
+intersectWithCollection[*ipaddr.IPv6AddressContainmentTrie](addresses, low, high)
+```
+Output:
+```
+The addresses are:
+2620:74:1b::1:1
+2620:74:1c::2:2
+2620:fe::9
+2620:fe::fe
+2620:119:35::35
+2620:119:53::53
+2a00:5a60::ad1:ff
+2a00:5a60::ad2:ff
+
+The addresses are:
+2620:74:1b::1:1
+2620:74:1c::2:2
+2620:fe::9
+2620:fe::fe
+2620:119:35::35
+2620:119:53::53
+2a00:5a60::ad1:ff
+2a00:5a60::ad2:ff
+```
+### *Option 5: Use In-place Intersection with Sequential Range List*
+The sequential range list collection type has a few more methods than the containment trie collection type, including methods for in-place intersection.
+So we show that as a fifth option here:
+```go
+list := ipaddr.NewSequentialRangeList[*ipaddr.IPv6Address](len(addresses))
+for _, addr := range addresses {
+	list.Add(addr)
+}
+list.IntersectSeqRange(low.SpanWithRange(high))
+fmt.Println("The addresses are:")
+for resAddr := range ipaddr.StdPushIterator(list.Iterator()) {
+	fmt.Println(resAddr)
+}
+```
+Output:
+```
+The addresses are:
+2620:74:1b::1:1
+2620:74:1c::2:2
+2620:fe::9
+2620:fe::fe
+2620:119:35::35
+2620:119:53::53
+2a00:5a60::ad1:ff
+2a00:5a60::ad2:ff
+```
+
 
 &#8203;
 ## Select Address Ranges Containing Arbitrary Address or Subnet
