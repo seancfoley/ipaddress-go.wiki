@@ -1244,6 +1244,7 @@ for _, str := range ipv4AddrStrs {
 
 candidate := ipaddr.NewIPAddressString("190.0.0.0").GetAddress()
 ```
+### *Option 1: Linear Search the Addresses*
 One way is to check the distance to each and every address, to find the closest.
 ```go
 fmt.Println(eachNear(ipAddresses, candidate))
@@ -1270,7 +1271,8 @@ Output:
 ```
 If you were to repeat this operation many times with different candidates, you might want to do it more efficiently.  The following options use binary search to avoid comparisons with each and every address in the list.
 
-Here is a binary list search.
+### *Option 2: Binary Search a Slice*
+Here is a binary list search in the slice of addresses.
 ```go
 fmt.Println(listNear(ipAddresses, candidate))
 
@@ -1320,6 +1322,7 @@ Output:
 ```
 188.18.253.203
 ```
+### *Option 3: Binary Search an Address Trie*
 Another way is to do a binary trie search.
 ```go
 trie := ipaddr.AddressTrie{}
@@ -1343,6 +1346,42 @@ func trieNear(trie ipaddr.AddressTrie, candidate *ipaddr.Address) *ipaddr.Addres
 ```
 Output:
 ```
+188.18.253.203
+```
+### *Options 4 and 5: Binary Search a Collection*
+The following function uses generic types to search with either one of the collection options:
+```go
+func collectionNear[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](addresses []E, candidate E) E {
+	var collection S
+
+	//  initialize the pointer types satisfying the collection constraint to point to new collections
+	collection = collection.NewEmpty()
+
+	// populate the collection
+	for _, addr := range addresses {
+		collection.Add(addr)
+	}
+
+	lower, higher := collection.Lower(candidate), collection.Higher(candidate)
+	var e E
+	nilResult := any(e)
+	if any(lower) == nilResult { // check lower for nil
+		return higher
+	} else if any(higher) == nilResult { // check higher for nil
+		return lower
+	}
+	return closest(candidate, lower, higher)
+}
+```
+We can search using either of the collection options, a sequential range list or a containment trie.
+```go
+fmt.Println(collectionNear[*ipaddr.IPAddressSeqRangeList](ipAddresses, candidate))
+
+fmt.Println(collectionNear[*ipaddr.IPAddressContainmentTrie](ipAddresses, candidate))
+```
+Output:
+```
+188.18.253.203
 188.18.253.203
 ```
 
