@@ -10,6 +10,7 @@
 * [Select Address Ranges Containing Arbitrary Address or Subnet](#select-address-ranges-containing-arbitrary-address-or-subnet)
 * [Select CIDR Prefix Block Subnets Intersecting with Arbitrary Block](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block)
 * [Select Address Ranges Intersecting with Arbitrary Address Range](#select-address-ranges-intersecting-with-arbitrary-range)
+* [Select Addresses Common to Lists of Subnets or Address Ranges](#select-addresses-common-to-lists-of-subnets-or-address-ranges)
 * [Select Address Closest to Arbitrary Address](#select-address-closest-to-arbitrary-address)
 * [Look up Associated IP Address Data by Containing Subnet or Matching Address](#look-up-associated-ip-address-data-by-containing-subnet-or-matching-address)
 * [Sort Addresses, Blocks and Ranges Collectively using Various Orderings](#sort-addresses-blocks-and-ranges-collectively-using-various-orderings)
@@ -1230,6 +1231,66 @@ Output:
 intersects:  [37.99.32.144 -> 185.148.82.122 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 141.101.231.182 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 195.231.4.217 82.200.127.52 -> 103.192.63.244 26.154.36.255 -> 82.200.127.52 37.99.32.76 -> 62.192.232.40]
 ```
 Because the IPAddressSeqRangeSet type is backed by a Go map, which is a hash map, the ordering of the above output, based on the map ordering, may change.
+
+
+&#8203;
+## Select Addresses Common to Lists of Subnets or Address Ranges
+Given a series of lists of subnets and/or address ranges and/or individual addresses, we find the individual addresses present in all lists.
+
+In the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block) we determined which CIDR block subnets intersected with an arbitrary block. In the [previous example](#select-address-ranges-intersecting-with-arbitrary-range), we determined which IP address sequential ranges intersected with an arbitrary IP address range. Now we take it a step further, finding the intersection itself, the intersection of a series of address collections. To start, we reuse that same set of IP address blocks from the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block), `ipv6Blocks`, to form the first sequential range list.
+```go
+list1 := ipaddr.NewSequentialRangeList[*ipaddr.IPAddress](len(ipv6Blocks))
+for _, block := range ipv6Blocks {
+	list1.Add(block)
+}
+fmt.Println("list 1 is:", list1)
+```
+Output:
+```
+list 1 is: [2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff 2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff 2001:4860:4860:: -> 2001:4860:4860:0:ffff:ffff:ffff:ffff 2620:fe::9 -> 2620:fe::9 2620:fe::fe -> 2620:fe::fe 2620:119:35:: -> 2620:119:35:0:ffff:ffff:ffff:ffff 2620:119:53::53 -> 2620:119:53::53]
+```
+Our second list will consist of the union of several address ranges:
+```go
+list2 := ipaddr.NewSequentialRangeList[*ipaddr.IPAddress](3)
+
+addRangeToList(list2, "2001:4800:7800::", "2001:4860:4860::8844")
+addRangeToList(list2, "2001:4800:7830::", "2001:4800:7800::")
+addRangeToList(list2, "2620::", "2620:119::")
+```
+with `addRangeToList` defined as
+```go
+func addRangeToList(list *ipaddr.IPAddressSeqRangeList, lower, upper string) {
+	list.AddSeqRange(ipaddr.NewIPAddressString(lower).GetAddress().SpanWithRange(
+		ipaddr.NewIPAddressString(upper).GetAddress()))
+}
+
+func addAddrToList(list *ipaddr.IPAddressSeqRangeList, addr string) {
+	list.Add(ipaddr.NewIPAddressString(addr).GetAddress())
+}
+```
+Our third list will be the union of one address range and one CIDR block subnet:
+```go
+list3 := ipaddr.NewSequentialRangeList[*ipaddr.IPAddress](2)
+addAddrToList(list3, "2001::/16")
+addRangeToList(list3, "2001:4800::", "2001:4855::")
+```
+To find the common addresses, we use the intersection operation. The result is represented as a series of sequential ranges, but can also be expressed as a list of CIDR prefix blocks, or as a list of sequential blocks:
+```go
+result := list1.IntersectIntoNew(list2).IntersectIntoNew(list3)
+fmt.Println("\nThe resulting intersection is:", result)
+fmt.Println("\nExpressed as prefix blocks:",
+	result.SpanWithPrefixBlocks())
+fmt.Println("\nExpressed as sequential blocks:",
+	result.SpanWithSequentialBlocks())
+```
+Output:
+```
+The resulting intersection is: [2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff 2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff 2001:4860:4860:: -> 2001:4860:4860::8844]
+
+Expressed as prefix blocks: [2001:4800:7800::/40 2001:4801:7825:103:be75::/80 2001:4801:7825:103:be76::/79 2001:4860:4860::/113 2001:4860:4860::8000/117 2001:4860:4860::8800/122 2001:4860:4860::8840/126 2001:4860:4860::8844/128]
+
+Expressed as sequential blocks: [2001:4800:7800-78ff:*:*:*:*:* 2001:4801:7825:103:be75-be77:*:*:* 2001:4860:4860::0-8844]
+```
 
 
 &#8203;
