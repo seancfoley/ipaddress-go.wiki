@@ -869,13 +869,26 @@ The addresses are:
 2a00:5a60::ad1:ff
 2a00:5a60::ad2:ff
 ```
-While the above two options look similar, here are the two collections being intersected in `intersectWithCollection` (use `fmt.Print` to see this yourself) when using sequential range lists.  Each range in each list is shown as `a -> b`, with each range separated by spaces:
+While the above two options look similar, here are the two collections being intersected in `intersectWithCollection` (use `fmt.Print` to see this yourself) when using sequential range lists.  The bracketed number with the open-circle indicates the total size, and the bracketed numbers next to each list entry indicates the number of individual addresses in each:
 ```
-[2001:4800:780e:510:a8cf:392e:ff04:8982 -> 2001:4800:780e:510:a8cf:392e:ff04:8982 2001:4801:7825:103:be76:4eff:fe10:2e49 -> 2001:4801:7825:103:be76:4eff:fe10:2e49 2001:4860:4860::8844 -> 2001:4860:4860::8844 2001:4860:4860::8888 -> 2001:4860:4860::8888 2606:4700:4700::1001 -> 2606:4700:4700::1001 2606:4700:4700::1111 -> 2606:4700:4700::1111 2620:74:1b::1:1 -> 2620:74:1b::1:1 2620:74:1c::2:2 -> 2620:74:1c::2:2 2620:fe::9 -> 2620:fe::9 2620:fe::fe -> 2620:fe::fe 2620:119:35::35 -> 2620:119:35::35 2620:119:53::53 -> 2620:119:53::53 2a00:5a60::ad1:ff -> 2a00:5a60::ad1:ff 2a00:5a60::ad2:ff -> 2a00:5a60::ad2:ff 2a0d:2a00:1::2 -> 2a0d:2a00:1::2 2a0d:2a00:2::2 -> 2a0d:2a00:2::2]
+○ (16)
+├─● 2001:4800:780e:510:a8cf:392e:ff04:8982 (1)
+├─● 2001:4801:7825:103:be76:4eff:fe10:2e49 (1)
+├─● 2001:4860:4860::8844 (1)
+├─● 2001:4860:4860::8888 (1)
+├─● 2606:4700:4700::1001 (1)
+├─● 2606:4700:4700::1111 (1)
+├─● 2620:74:1b::1:1 (1)
+├─● 2620:74:1c::2:2 (1)
+├─● 2620:fe::9 (1)
+├─● 2620:fe::fe (1)
+├─● 2620:119:35::35 (1)
+├─● 2620:119:53::53 (1)
 
-[2610:: -> 2a08::]
+○ (5275373608271384870586984270487617537)
+└─● 2610:: -> 2a08:: (5275373608271384870586984270487617537)
 ```
-and here are the two collections being intersected when using containment tries:
+and here are the two collections being intersected when using containment tries.  The bracketed numbers in containment trie strings are the count of individual addresses in each prefix block:
 ```
 ○ ::/0 (16)
 └─○ 2000::/4 (16)
@@ -927,7 +940,7 @@ and here are the two collections being intersected when using containment tries:
       ├─● 2a00::/13 (41538374868278621028243970633760768)
       └─● 2a08:: (1)
 ```
-The bracketed numbers in containment trie strings are the count of individual addresses in each prefix block.  Both pairs of collections contain the same addresses, but the underlying data structures are not the same.
+Both pairs of collections contain the same addresses, but the underlying data structures are not the same.
 
 
 ### *Option 5: Use In-place Intersection with Sequential Range List*
