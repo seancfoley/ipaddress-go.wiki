@@ -1250,7 +1250,11 @@ Because the IPAddressSeqRangeSet type is backed by a Go map, which is a hash map
 ## Select Addresses Common to Lists of Subnets or Address Ranges
 Given a series of lists of subnets and/or address ranges and/or individual addresses, we find the individual addresses present in all lists.
 
-In the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block) we determined which CIDR block subnets intersected with an arbitrary block. In the [previous example](#select-address-ranges-intersecting-with-arbitrary-range), we determined which IP address sequential ranges intersected with an arbitrary IP address range. Now we take it a step further, finding the intersection itself, the intersection of a series of address collections. To start, we reuse that same set of IP address blocks from the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block), `ipv6Blocks`, to form the first sequential range list.
+In the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block) we determined which CIDR block subnets intersected with an arbitrary block. In the [previous example](#select-address-ranges-intersecting-with-arbitrary-range), we determined which IP address sequential ranges intersected with an arbitrary IP address range. Now we take it a step further, finding the intersection itself, the intersection of a series of address collections. 
+
+### *Option 1: Use Sequential Range Lists*
+
+To start, we reuse that same set of IP address blocks from the [second-previous example](#select-cidr-prefix-block-subnets-intersecting-with-arbitrary-block), `ipv6Blocks`, to form the first sequential range list.
 ```go
 list1 := ipaddr.NewSequentialRangeList[*ipaddr.IPAddress](len(ipv6Blocks))
 for _, block := range ipv6Blocks {
@@ -1298,11 +1302,95 @@ fmt.Println("\nExpressed as sequential blocks:",
 ```
 Output:
 ```
-The resulting intersection is: [2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff 2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff 2001:4860:4860:: -> 2001:4860:4860::8844]
+The resulting intersection is:
+○ (309485009822189493654947909)
+├─● 2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff (309485009821345068724781056)
+├─● 2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff (844424930131968)
+└─● 2001:4860:4860:: -> 2001:4860:4860::8844 (34885)
 
 Expressed as prefix blocks: [2001:4800:7800::/40 2001:4801:7825:103:be75::/80 2001:4801:7825:103:be76::/79 2001:4860:4860::/113 2001:4860:4860::8000/117 2001:4860:4860::8800/122 2001:4860:4860::8840/126 2001:4860:4860::8844/128]
 
 Expressed as sequential blocks: [2001:4800:7800-78ff:*:*:*:*:* 2001:4801:7825:103:be75-be77:*:*:* 2001:4860:4860::0-8844]
+```
+
+
+### *Option 2: Use Containment Tries*
+
+The library offers another IP address collection option, containment tries.  So here we show the same procedure with the other collection option.  In fact, here we show generic code that can work with either collection option.
+
+As before, we populate the collections to be intersected, which are containment tries this time around:
+```go
+trie1 := &ipaddr.IPAddressContainmentTrie{}
+for _, block := range ipv6Blocks {
+	trie1.Add(block)
+}
+
+trie2 := &ipaddr.IPAddressContainmentTrie{}
+addRangeToColl(trie2, "2001:4800:7800::", "2001:4860:4860::8844")
+addRangeToColl(trie2, "2001:4800:7830::", "2001:4800:7800::")
+addRangeToColl(trie2, "2620::", "2620:119::")
+
+trie3 := &ipaddr.IPAddressContainmentTrie{}
+addAddrToColl(trie3, "2001::/16")
+addRangeToColl(trie3, "2001:4800::", "2001:4855::")
+```
+`addRangeToColl` and `addAddrToColl` are defined as follows.  These two generic functions could have been used with the lists in option 1.
+```go
+func addRangeToColl[S ipaddr.IPAddressCollAddrConstraint[*ipaddr.IPAddress]](coll S, lower, upper string) {
+	coll.AddSeqRange(ipaddr.NewIPAddressString(lower).GetAddress().SpanWithRange(
+		ipaddr.NewIPAddressString(upper).GetAddress()))
+}
+
+func addAddrToColl[S ipaddr.IPAddressCollAddrConstraint[*ipaddr.IPAddress]](coll S, addr string) {
+	coll.Add(ipaddr.NewIPAddressString(addr).GetAddress())
+}
+```
+Once again, we do the intersection operation, one again using a generic function that could have been used with the lists in option 1.
+```go
+intersectAll(trie1, trie2, trie3)
+```
+```go
+func intersectAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](collections ...S) (result S) {
+
+	if len(collections) > 0 {
+		result = collections[0]
+		for _, collection := range collections[1:] {
+			result = result.IntersectIntoNew(collection)
+		}
+	}
+
+	fmt.Println("\nThe resulting intersection expressed as sequential ranges:")
+	printAll(result.SpanningSeqRangeIterator())
+	
+	fmt.Println("\nExpressed as prefix blocks:")
+	printAll(result.SpanningPrefixBlockIterator())
+
+	fmt.Println("\nExpressed as sequential blocks:")
+	printAll(result.SpanningSeqBlockIterator())
+
+	return result
+}
+```
+We can see the results are the same:
+```go
+The resulting intersection expressed as sequential ranges:
+2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff,
+2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff,
+2001:4860:4860:: -> 2001:4860:4860::8844
+
+Expressed as prefix blocks:
+2001:4800:7800::/40,
+2001:4801:7825:103:be75::/80,
+2001:4801:7825:103:be76::/79,
+2001:4860:4860::/113,
+2001:4860:4860::8000/117,
+2001:4860:4860::8800/122,
+2001:4860:4860::8844/128
+
+Expressed as sequential blocks:
+2001:4800:7800-78ff:*:*:*:*:*,
+2001:4801:7825:103:be75-be77:*:*:*,
+2001:4860:4860::0-8844
 ```
 
 
