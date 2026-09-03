@@ -7,6 +7,7 @@
 * [Iteratively Break CIDR Prefix Block into Component Blocks](#iteratively-break-cidr-prefix-block-into-component-blocks)
 * [Derive New Subnet from Existing CIDR Subnet](#derive-new-subnet-from-existing-cidr-subnet)
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
+* [Remove Lists of Subnets or Address Ranges from a Collection of IP Addresses](#remove-lists-of-subnets-or-address-ranges-from-a-collection-of-ip-addresses)
 * [Variable Length Subnetting](#variable-length-subnetting)
 * [Automatic Subnetting](#automatic-subnetting)
 * [Allocate Multi-Nested Equal-Size Subnet Blocks](#allocate-multi-nested-equal-size-subnet-blocks)
@@ -462,6 +463,144 @@ converted to prefix blocks: [192.0.10.0/32 192.0.10.2/31 192.0.10.4/30 192.0.10.
 Removing 192.0.10.2/31 from 192.0.10.0/28 results in: [192.0.10.0/31 192.0.10.4-12/30]
 converted to prefix blocks: [192.0.10.0/31 192.0.10.4/30 192.0.10.8/29]
 ```
+
+&#8203;
+## Remove Lists of Subnets or Address Ranges from a Collection of IP Addresses
+
+### *Option 1: Use Collections, either Sequential Range Lists or Containment Tries*
+We reuse sequential range lists `list1`, `list2` and `list3` from the first option in a [previous example](https://github.com/seancfoley/ipaddress-go/wiki/Code-Examples-2:-Subnet-Containment,-Matching,-Comparing#select-addresses-common-to-lists-of-subnets-or-address-ranges), as well as containment tries `trie1`, `trie2`, and `trie3` from the second option in that same example.  However, this time we will go straight to generic code that works with both.
+
+We show the original collections again here by printing the lists.
+```go
+fmt.Println("list 1 is:", list1)
+fmt.Println("\nlist 2 is:", list2)
+fmt.Println("\nlist 3 is:", list3)
+```
+Output:
+```
+list 1 is: 
+○ (309485046715677641074016259)
+├─● 2001:4800:7800:: -> 2001:4800:78ff:ffff:ffff:ffff:ffff:ffff (309485009821345068724781056)
+├─● 2001:4801:7825:103:be75:: -> 2001:4801:7825:103:be77:ffff:ffff:ffff (844424930131968)
+├─● 2001:4860:4860:: -> 2001:4860:4860:0:ffff:ffff:ffff:ffff (18446744073709551616)
+├─● 2620:fe::9 (1)
+├─● 2620:fe::fe (1)
+├─● 2620:119:35:: -> 2620:119:35:0:ffff:ffff:ffff:ffff (18446744073709551616)
+└─● 2620:119:53::53 (1)
+
+list 2 is: 
+○ (29854278044284913713868051613766)
+├─● 2001:4800:7800:: -> 2001:4860:4860::8844 (7591164377776634850082201569349)
+└─● 2620:: -> 2620:119:: (22263113666508278863785850044417)
+
+list 3 is: 
+○ (5192296858534827628530496329220096)
+└─● 2001:: -> 2001:ffff:ffff:ffff:ffff:ffff:ffff:ffff (5192296858534827628530496329220096)
+```
+This time we will remove the second and third from the first to produce the result, once again leaving all original collections unchanged.  We should see all addresses in the block `2001::/16` disappear in the result.  Once again, the original collections remain unchanged, as we use operations that produce new collections with each operation.
+```go
+func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](
+		operator func(S, S) S, collections ...S) (result S) {
+	if len(collections) > 0 {
+		result = collections[0]
+		for _, collection := range collections[1:] {
+			result = operator(result, collection)
+		}
+	}
+
+	fmt.Println("\nThe result expressed as sequential ranges:")
+	printAll(result.SpanningSeqRangeIterator())
+
+	fmt.Println("\nExpressed as prefix blocks:")
+	printAll(result.SpanningPrefixBlockIterator())
+
+	fmt.Println("\nExpressed as sequential blocks:")
+	printAll(result.SpanningSeqBlockIterator())
+
+	return result
+}
+
+func printAll[T any](iterator ipaddr.Iterator[T]) {
+	var separator string
+	commaString := ",\n"
+	for addr := range ipaddr.StdPushIterator(iterator) {
+		fmt.Print(separator, addr)
+		separator = commaString
+	}
+	fmt.Println()
+}
+```
+First we try it on the lists:
+```go
+operateOnAll((*ipaddr.IPAddressSeqRangeList).RemoveIntoNew, list1, list2, list3)
+```
+Output:
+```
+The result expressed as sequential ranges:
+2620:119:35:: -> 2620:119:35:0:ffff:ffff:ffff:ffff,
+2620:119:53::53 -> 2620:119:53::53
+
+Expressed as prefix blocks:
+2620:119:35::/64,
+2620:119:53::53/128
+
+Expressed as sequential blocks:
+2620:119:35:0:*:*:*:*,
+2620:119:53::53
+```
+Now we do the same with the tries:
+```go
+operateOnAll((*ipaddr.IPAddressContainmentTrie).RemoveIntoNew, trie1, trie2, trie3)
+```
+The result is the same:
+```
+The result expressed as sequential ranges:
+2620:119:35:: -> 2620:119:35:0:ffff:ffff:ffff:ffff,
+2620:119:53::53 -> 2620:119:53::53
+
+Expressed as prefix blocks:
+2620:119:35::/64,
+2620:119:53::53/128
+
+Expressed as sequential blocks:
+2620:119:35:0:*:*:*:*,
+2620:119:53::53
+```
+### *Option 2: Use a Containment Trie Directly*
+
+The generic code of option 1 works when all collections are the same collection type.  However, there may be cases when you are working with both.  Here we remove the contents of one collection type, a sequential range list, from the other type, a containment trie.
+
+Rather than creating a new collection with each collection operation, this time we remove directly from the original collection in place.
+	
+We populate an `IPAddressContainmentTrie` collection using the original addresses used to create the first list. The containment trie must convert added elements to prefix blocks, and the originals were already prefix blocks, so no conversion will be required to add these blocks to the containment trie.
+```go
+trieCollection := &ipaddr.IPAddressContainmentTrie{}
+for _, block := range ipv6Blocks {
+	trieCollection.Add(block)
+}
+```
+A sequential range list collection is backed by a list of sequential ranges, so iterating through those ranges is the most efficient manner of iteration.  Then we can remove each component range directly.  
+```go
+for rng := range ipaddr.StdPushIterator(list2.SeqRangeIterator()) {
+	trieCollection.RemoveSeqRange(rng)
+}
+for rng := range ipaddr.StdPushIterator(list3.SeqRangeIterator()) {
+	trieCollection.RemoveSeqRange(rng)
+}
+fmt.Println("The remaining addresses are:", trieCollection)
+```
+When printing a containment trie, it displays the number of individual added address elements with each sub-node, rather than the number of added nodes as with an IPAddressTrie. Below we can see that this collection has 18446744073709551617 elements (individual addresses).
+
+A containment trie will change shape, to have minimal size, as addresses are added and removed. At this time the collection elements are represented by a single individual address `2620:119:53::53` along with a /64 block `2620:119:35::/64` of 18446744073709551616 addresses.
+```
+The remaining addresses are: 
+○ ::/0 (18446744073709551617)
+└─○ 2620:119::/41 (18446744073709551617)
+  ├─● 2620:119:35::/64 (18446744073709551616)
+  └─● 2620:119:53::53 (1)
+```
+
+
 
 &#8203;
 ## Variable Length Subnetting
