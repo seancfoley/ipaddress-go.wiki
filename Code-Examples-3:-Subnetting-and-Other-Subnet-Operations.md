@@ -43,7 +43,8 @@ for next := range stdIterator {
 Here we iterate through all, but print only beginning and end. 
 ```go
 show("192.168.5.0/24")
-
+```
+```go
 func show(subnetStr string) {
 	iterateAll(ipaddr.NewIPAddressString(subnetStr).GetAddress(), 3)
 }
@@ -126,7 +127,8 @@ Output:
 List addresses at the beginning and end of a subnet's address range.  Unlike the [previous example](#iterate-through-subnet), no caution is required with large subnets.
 ```go
 showEdges("2001:db8:abcd:0012::/64")
-
+```
+```go
 func showEdges(subnetStr string) {
 	iterateEdges(ipaddr.NewIPAddressString(subnetStr).GetAddress(), 3)
 }
@@ -175,7 +177,8 @@ skipping 18446744073709551610 addresses
 ```go
 toPrefixBlocks("2001:db8:abcd:0012:1::", "2001:db8:abcd:0012:3::")
 toPrefixBlocks("1.1.1.111", "1.1.1.120")
-	
+```
+```go
 func toPrefixBlocks(str1, str2 string) {
 	string1, string2 := ipaddr.NewIPAddressString(str1), ipaddr.NewIPAddressString(str2)
 	addr1, addr2 := string1.GetAddress(), string2.GetAddress()
@@ -200,7 +203,8 @@ In the example above, the prefix blocks span the range exactly.  If you are look
 ```go
 toPrefixBlock("2001:db8:abcd:0012:1::", "2001:db8:abcd:0012:3::")
 toPrefixBlock("1.1.1.111", "1.1.1.120")
-
+```
+```go
 func toPrefixBlock(str1, str2 string) {
 	string1, string2 := ipaddr.NewIPAddressString(str1), ipaddr.NewIPAddressString(str2)
 	addr1, addr2 := string1.GetAddress(), string2.GetAddress()
@@ -224,7 +228,8 @@ print(merge("209.152.214.112/30", "209.152.214.116/31", "209.152.214.118/31"))
 print(merge("209.152.214.112/30", "209.152.214.116/32", "209.152.214.118/31"))
 print(merge("1:2:3:4:8000::/65", "1:2:3:4::/66", "1:2:3:4:4000::/66",
 	"1:2:3:5:4000::/66", "1:2:3:5::/66", "1:2:3:5:8000::/65"))
-	
+```
+```go
 func print(addresses []*ipaddr.IPAddress) {
 	fmt.Printf("blocks are %v\n", addresses)
 }
@@ -252,7 +257,8 @@ Starting with a prefix block subnet, you can increase the prefix length of the s
 
 ```go
 adjustBlock("192.168.0.0/28", 2)
-	
+```
+```go
 func adjustBlock(original string, bitShift int) {
 	subnet := ipaddr.NewIPAddressString(original).GetAddress()
 	newSubnets := subnet.SetPrefixLen(subnet.GetPrefixLen().Len() + bitShift)
@@ -281,7 +287,8 @@ Iterate, ordered by block size (breadth-first traversal):
 ```go
 subnet := ipaddr.NewIPAddressString("192.168.0.0/29").GetAddress()
 listByDecreasingSize(subnet, 1)
-
+```
+```go
 func listByDecreasingSize(subnet *ipaddr.IPAddress, bitShift int) {
 	subnetPrefixLength := subnet.GetPrefixLen()
 	fmt.Printf("%v size %v\n", subnet, subnet.GetCount())
@@ -343,7 +350,8 @@ Iterate, ordered by block containment (depth-first traversal):
 ```go
 subnet := ipaddr.NewIPAddressString("192.168.0.0/29").GetAddress()
 listByContainment(subnet, 1)
-
+```
+```go
 func listByContainment(subnet *ipaddr.IPAddress, bitShift int) {
 	recurseBlocks(subnet, "", "", bitShift)
 }
@@ -402,7 +410,8 @@ The examples above iterate through prefixes, but if you want to derive a specifi
 ```go
 adjustSubnet("192.168.0.0/28", 2, "0.0.0.12")
 adjustSubnet("2001:0db8:85a3::/64", 3, "0:0:0:0:e000::")
-
+```
+```go
 func adjustSubnet(original string, bitShift int, additionalPrefStr string) {
 	subnet := ipaddr.NewIPAddressString(original).GetAddress()
 
@@ -444,7 +453,8 @@ back to original 2001:db8:85a3::/64 with count 18446744073709551616
 subnet := "192.0.10.0/28"
 exclude(subnet, "192.0.10.1")
 exclude(subnet, "192.0.10.2/31")
-
+```
+```go
 func exclude(addrStr, sub string) {
 	one, two := ipaddr.NewIPAddressString(addrStr).GetAddress(),
 		ipaddr.NewIPAddressString(sub).GetAddress()
@@ -651,7 +661,8 @@ This can also be done with a containment trie.  In fact, the generic function `c
 ```go
 complementInLarger[*ipaddr.IPAddressContainmentTrie](larger, smaller1, smaller2)
 complementInLarger[*ipaddr.IPAddressSeqRangeList](larger, smaller1, smaller2)
- 
+```
+```go
 func complementInLarger[
 	S ipaddr.IPAddressCollConstraint[S, E],
 	E ipaddr.IPAddressTypeConstraint[E]](
@@ -817,7 +828,7 @@ ipRangeStrs2 := [][]string{
 	{"200.255.200.25", "200.255.200.45"},
 }
 ```
-We will illistrate this example using both sequential range lists and containment tries, the two collection options in this library.
+We will illustrate this example using both sequential range lists and containment tries, the two collection options in this library.
 
 We add the ranges to pairs of each collection type.
 ```go
@@ -1189,7 +1200,8 @@ allocatedBlocks := alloc([]string{"192.168.10.0/24"}, 30, 20, 2, 2, 2)
 for i, allocated := range allocatedBlocks {
 	fmt.Println(i+1, allocated)
 }
-
+```
+```go
 func alloc(blockStrs []string, blockSizes ...uint64) []allocatedBlock {
 	blocks := make([]*ipaddr.IPAddress, len(blockStrs))
 	for i, str := range blockStrs {
