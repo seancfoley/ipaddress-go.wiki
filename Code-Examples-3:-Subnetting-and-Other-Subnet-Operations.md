@@ -525,7 +525,7 @@ func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressType
 	return result
 }
 
-func showCollection[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](collection S) {
+func showCollection[S ipaddr.IPAddressCollAddrConstraint[E], E ipaddr.IPAddressTypeConstraint[E]](collection S) {
 	fmt.Println("\nThe result expressed as sequential ranges:")
 	printAll(collection.SpanningSeqRangeIterator())
 
