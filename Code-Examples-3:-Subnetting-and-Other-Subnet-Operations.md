@@ -8,6 +8,8 @@
 * [Derive New Subnet from Existing CIDR Subnet](#derive-new-subnet-from-existing-cidr-subnet)
 * [Remove Address or Subnet from Subnet](#remove-address-or-subnet-from-subnet)
 * [Remove Lists of Subnets or Address Ranges from a Collection of IP Addresses](#remove-lists-of-subnets-or-address-ranges-from-a-collection-of-ip-addresses)
+* [Find the Complement of a Collection of Subnets within a Larger Subnet](#find-the-complement-of-a-collection-of-subnets-within-a-larger-subnet)
+* [De Morgan's Laws of Set Theory](#de-morgans-laws-of-set-theory)
 * [Variable Length Subnetting](#variable-length-subnetting)
 * [Automatic Subnetting](#automatic-subnetting)
 * [Allocate Multi-Nested Equal-Size Subnet Blocks](#allocate-multi-nested-equal-size-subnet-blocks)
@@ -600,6 +602,354 @@ The remaining addresses are:
   └─● 2620:119:53::53 (1)
 ```
 
+
+&#8203;
+## Find the Complement of a Collection of Subnets within a Larger Subnet
+For this example, we start with a large subnet, `192.168.1.0/24` containing smaller subnets `192.168.0.0/28` and `192.168.1.0/29`.
+		
+### *Option 1: Take Complement then Intersect*
+We add the two smaller subnets to an `IPAddressSeqRangeList` so that we can take the complement within the whole address space.
+```go
+list := ipaddr.NewSequentialRangeList[*ipaddr.IPAddress](2)
+smaller1 := ipaddr.NewIPAddressString("192.168.0.0/28").GetAddress()
+smaller2 := ipaddr.NewIPAddressString("192.168.1.0/29").GetAddress()
+list.Add(smaller1)
+list.Add(smaller2)
+
+complement := list.ComplementIntoNew()
+```
+We are only interested in the part of the complement that lies within the larger subnet, so we intersect with that larger subnet.
+```go
+larger := ipaddr.NewIPAddressString("192.168.0.0/23").GetAddress()
+complement.Intersect(larger)
+
+fmt.Println("\nThe complement of the subnets:\n", list,
+	"\nwithin:\n", larger, "\n\nis:\n", complement)
+```
+Output:
+```
+The complement of the subnets:
+ 
+○ (24)
+├─● 192.168.0.0 -> 192.168.0.15 (16)
+└─● 192.168.1.0 -> 192.168.1.7 (8)
+ 
+within:
+ 192.168.0.0/23 
+
+is:
+ 
+○ (488)
+├─● 192.168.0.16 -> 192.168.0.255 (240)
+└─● 192.168.1.8 -> 192.168.1.255 (248)
+```
+This can also be done with a containment trie.  In fact, the generic function `complementInLarger` below works with either collection option, containment trie or sequential range list.
+```go
+complementInLarger[*ipaddr.IPAddressContainmentTrie](larger, smaller1, smaller2)
+complementInLarger[*ipaddr.IPAddressSeqRangeList](larger, smaller1, smaller2)
+ 
+func complementInLarger[
+	S ipaddr.IPAddressCollConstraint[S, E],
+	E ipaddr.IPAddressTypeConstraint[E]](
+	larger E, subnets ...E) {
+
+	var collection S
+
+	//  initialize the pointer types satisfying the collection constraint to point to new collections
+	collection = collection.NewEmpty()
+
+	for _, addr := range subnets {
+		collection.Add(addr)
+	}
+
+	complement := collection.ComplementIntoNew()
+
+	// We are only interested in the part of the complement that lies within the larger subnet, so we intersect with that larger subnet.
+
+	var collectionLarger S
+
+	collectionLarger = collectionLarger.NewEmpty()
+	collectionLarger.Add(larger)
+
+	withinLarger := complement.IntersectIntoNew(collectionLarger)
+
+	fmt.Println("\nThe complement of the subnets:\n", subnets,
+		"\nwithin:\n", larger, "\nis:\n", withinLarger)
+}
+```
+Output:
+```
+The complement of the subnets:
+ [192.168.0.0/28 192.168.1.0/29] 
+within:
+ 192.168.0.0/23 
+is:
+ 
+○ 0.0.0.0/0 (488)
+└─○ 192.168.0.0/23 (488)
+  ├─○ 192.168.0.0/24 (240)
+  │ ├─○ 192.168.0.0/25 (112)
+  │ │ ├─○ 192.168.0.0/26 (48)
+  │ │ │ ├─● 192.168.0.16/28 (16)
+  │ │ │ └─● 192.168.0.32/27 (32)
+  │ │ └─● 192.168.0.64/26 (64)
+  │ └─● 192.168.0.128/25 (128)
+  └─○ 192.168.1.0/24 (248)
+    ├─○ 192.168.1.0/25 (120)
+    │ ├─○ 192.168.1.0/26 (56)
+    │ │ ├─○ 192.168.1.0/27 (24)
+    │ │ │ ├─● 192.168.1.8/29 (8)
+    │ │ │ └─● 192.168.1.16/28 (16)
+    │ │ └─● 192.168.1.32/27 (32)
+    │ └─● 192.168.1.64/26 (64)
+    └─● 192.168.1.128/25 (128)
+
+
+The complement of the subnets:
+ [192.168.0.0/28 192.168.1.0/29] 
+within:
+ 192.168.0.0/23
+
+is:
+ 
+○ (488)
+├─● 192.168.0.16 -> 192.168.0.255 (240)
+└─● 192.168.1.8 -> 192.168.1.255 (248)
+```
+### *Option 2: Remove from List with Larger Subnet*
+Alternatively, we could have removed the smaller subnets from a list with the larger.
+```go
+complement = larger.IntoSequentialRangeList()
+complement.Remove(smaller1)
+complement.Remove(smaller2)
+
+fmt.Println("\nThe complement of the subnets:\n", list,
+	"\nwithin:\n", larger, "\n\nis:\n", complement)
+```
+Output:
+```
+The complement of the subnets:
+ 
+○ (24)
+├─● 192.168.0.0 -> 192.168.0.15 (16)
+└─● 192.168.1.0 -> 192.168.1.7 (8)
+ 
+within:
+ 192.168.0.0/23 
+
+is:
+ 
+○ (488)
+├─● 192.168.0.16 -> 192.168.0.255 (240)
+└─● 192.168.1.8 -> 192.168.1.255 (248)
+```
+Similarly, this can be done with a containment trie:
+```go
+trieComplement := larger.IntoContainmentTrie()
+trieComplement.Remove(smaller1)
+trieComplement.Remove(smaller2)
+
+fmt.Println("\nThe complement of the subnets:\n", list,
+	"\nwithin:\n", larger, "\nis:\n", trieComplement)
+```
+Output:
+```
+The complement of the subnets:
+ 
+○ (24)
+├─● 192.168.0.0 -> 192.168.0.15 (16)
+└─● 192.168.1.0 -> 192.168.1.7 (8)
+ 
+within:
+ 192.168.0.0/23 
+is:
+ 
+○ 0.0.0.0/0 (488)
+└─○ 192.168.0.0/23 (488)
+  ├─○ 192.168.0.0/24 (240)
+  │ ├─○ 192.168.0.0/25 (112)
+  │ │ ├─○ 192.168.0.0/26 (48)
+  │ │ │ ├─● 192.168.0.16/28 (16)
+  │ │ │ └─● 192.168.0.32/27 (32)
+  │ │ └─● 192.168.0.64/26 (64)
+  │ └─● 192.168.0.128/25 (128)
+  └─○ 192.168.1.0/24 (248)
+    ├─○ 192.168.1.0/25 (120)
+    │ ├─○ 192.168.1.0/26 (56)
+    │ │ ├─○ 192.168.1.0/27 (24)
+    │ │ │ ├─● 192.168.1.8/29 (8)
+    │ │ │ └─● 192.168.1.16/28 (16)
+    │ │ └─● 192.168.1.32/27 (32)
+    │ └─● 192.168.1.64/26 (64)
+    └─● 192.168.1.128/25 (128)
+```
+
+
+&#8203;
+## De Morgan's Laws of Set Theory
+In this example we illustrate De Morgan's laws of set theory as applied to IP address collections.
+
+For this example we will use the following two lists of sequential ranges:
+```go
+ipRangeStrs1 := [][]string{
+	{"200.250.200.0", "200.250.200.10"},
+	{"200.250.200.20", "200.250.200.30"},
+	{"200.250.200.40", "200.252.200.10"},
+	{"200.252.200.20", "200.252.200.30"},
+	{"200.252.200.40", "200.252.200.50"},
+}
+ipRangeStrs2 := [][]string{
+	{"200.248.200.25", "200.248.200.45"},
+	{"200.249.200.25", "200.249.200.45"},
+	{"200.250.200.25", "200.250.200.45"},
+	{"200.251.200.25", "200.251.200.45"},
+	{"200.252.200.25", "200.252.200.45"},
+	{"200.253.200.25", "200.253.200.45"},
+	{"200.254.200.25", "200.254.200.45"},
+	{"200.255.200.25", "200.255.200.45"},
+}
+```
+We will illistrate this example using both sequential range lists and containment tries, the two collection options in this library.
+
+We add the ranges to pairs of each collection type.
+```go
+firstList := &ipaddr.IPAddressSeqRangeList{}
+firstTrie := &ipaddr.IPAddressContainmentTrie{}
+
+for _, strs := range ipRangeStrs1 {
+	rng := createSeqRange(strs[0], strs[1])
+	firstList.AddSeqRange(rng)
+	firstTrie.AddSeqRange(rng)
+}
+
+secondList := &ipaddr.IPAddressSeqRangeList{}
+secondTrie := &ipaddr.IPAddressContainmentTrie{}
+
+for _, strs := range ipRangeStrs2 {
+	rng := createSeqRange(strs[0], strs[1])
+	secondList.AddSeqRange(rng)
+	secondTrie.AddSeqRange(rng)
+}
+```
+```go
+func createSeqRange(lower, upper string) *ipaddr.IPAddressSeqRange {
+	return ipaddr.NewIPAddressString(lower).GetAddress().SpanWithRange(
+		ipaddr.NewIPAddressString(upper).GetAddress())
+}
+```
+
+### Negation of a Conjunction
+
+De Morgan's "Negation of a Conjunction" law states that the complement of the union of two sets is the same as the intersections of the complements of those two sets.  In set notation, this is expressed as `(A ∪ B)’ = A’ ∩ B’` for sets A and B. 
+```go
+func negationOfConjunction[
+	S ipaddr.IPAddressCollConstraint[S, E],
+	E ipaddr.IPAddressTypeConstraint[E]](
+	firstCollection, secondCollection S) S {
+
+	// obtain the complement of the union of these sets.
+	unionComplement := firstCollection.JoinIntoNew(secondCollection).ComplementIntoNew()
+
+	// obtain the intersection of the complement of each set.
+	complementsIntersection := firstCollection.ComplementIntoNew().IntersectIntoNew(secondCollection.ComplementIntoNew())
+
+	// verify they are equal, and then print the list.
+
+	fmt.Println("\nnegation of conjunction collections are equal:", unionComplement.Equal(complementsIntersection))
+	fmt.Println("\nResult is", unionComplement)
+	return unionComplement
+}
+```
+```go
+listResult := negationOfConjunction(firstList, secondList)
+
+trieResult := negationOfConjunction(firstTrie, secondTrie)
+```
+Here we show just the list output, the first call to `negationgOfConjunction`.  We do not show the output for second call to `negationgOfConjunction` using tries because the tries are large, since the original inputs are sequential ranges that must be converted to CIDR prefix blocks when stored in tries.
+```
+negation of conjunction collections are equal: true
+
+Result is 
+○ (4294836086)
+├─● 0.0.0.0 -> 200.248.200.24 (3371747353)
+├─● 200.248.200.46 -> 200.249.200.24 (65515)
+├─● 200.249.200.46 -> 200.250.199.255 (65490)
+├─● 200.250.200.11 -> 200.250.200.19 (9)
+├─● 200.252.200.11 -> 200.252.200.19 (9)
+├─● 200.252.200.51 -> 200.253.200.24 (65510)
+├─● 200.253.200.46 -> 200.254.200.24 (65515)
+├─● 200.254.200.46 -> 200.255.200.24 (65515)
+└─● 200.255.200.46 -> 255.255.255.255 (922761170)
+```
+We have confirmed that the two sequential range lists are equal, and that the containment tries are equal.
+Finally, we can confirm thar the containment trie matches the sequential range list.
+```go
+fmt.Println("\nnegation of conjunction containment trie"+
+	" and sequential range list collections match:",
+	listResult.EqualAggregation(trieResult))
+```
+Output:
+```
+negation of conjunction containment trie and sequential range list collections match: true
+```
+
+
+### Negation of a Disjunction
+
+De Morgan's "Negation of a Disjunction" law states that the complement of the intersection of two sets is the same as the union of the complements of those two sets.  In set notation, this is expressed as `(A ∩ B)’ = A’ ∪ B’` for sets A and B.
+```go
+func negationOfDisjunction[
+	S ipaddr.IPAddressCollConstraint[S, E],
+	E ipaddr.IPAddressTypeConstraint[E]](
+	firstCollection, secondCollection S) S {
+
+	// We start with the complement of the intersection of these two sets.
+
+	intersectionComplement :=
+		firstCollection.IntersectIntoNew(secondCollection).ComplementIntoNew()
+
+	// We now obtain the union of the complement of each set.
+
+	complementsUnion :=
+		firstCollection.ComplementIntoNew().JoinIntoNew(secondCollection.ComplementIntoNew())
+
+	// According to De Morgan's "Negation of a Disjunction" law, these two are equal. We verify that is the case, and then print the list.
+
+	fmt.Println("\nnegation of disjunction collections are equal:",
+		intersectionComplement.Equal(complementsUnion))
+	fmt.Println("\nResult is", intersectionComplement)
+	return intersectionComplement
+}
+```
+```go
+listResult = negationOfDisjunction(firstList, secondList)
+
+trieResult = negationOfDisjunction(firstTrie, secondTrie)
+```
+Once again we show just the list output, the first call to `negationOfDisjunction`, because the tries are large in the second call.
+```
+negation of disjunction collections are equal: true
+
+Result is 
+○ (4294967251)
+├─● 0.0.0.0 -> 200.250.200.24 (3371878425)
+├─● 200.250.200.31 -> 200.250.200.39 (9)
+├─● 200.250.200.46 -> 200.251.200.24 (65515)
+├─● 200.251.200.46 -> 200.252.200.24 (65515)
+├─● 200.252.200.31 -> 200.252.200.39 (9)
+└─● 200.252.200.46 -> 255.255.255.255 (922957778)
+```
+We have confirmed that the two sequential range lists are equal, and that the containment tries are equal.
+Finally, we can confirm thar the containment trie matches the sequential range list.
+```go
+fmt.Println("\nnegation of disjunction containment trie"+
+	" and sequential range list collections match:",
+	listResult.EqualAggregation(trieResult))
+```
+Output:
+```
+negation of disjunction containment trie and sequential range list collections match: true
+```
 
 
 &#8203;
