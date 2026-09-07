@@ -1497,7 +1497,7 @@ func reverse(rng *ipaddr.IPAddressSeqRange, allSplits []*ipaddr.IPAddress) {
 	// switch to ranges so we can merge to a minimal list of ranges
 	ranges := make([]*ipaddr.IPAddressSeqRange, 0, len(merged))
 	for _, addr := range merged {
-		ranges = append(ranges, addr.ToSequentialRange())
+		ranges = append(ranges, addr.CoverWithSequentialRange())
 	}
 	fmt.Printf("Merged back to range again:\n%v\n\n", ranges[0].Join(ranges...))
 }
