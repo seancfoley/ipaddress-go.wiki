@@ -184,11 +184,13 @@ var address, address2, address3 *net.TCPAddr
 if err == nil {
 	address = host.ToNetTCPAddr()
 }
+
 host2 := ipaddr.NewHostName(hostName2)
 err2 := host2.Validate()
 if err2 == nil {
 	address2 = host2.ToNetTCPAddr()
 }
+
 host3 := ipaddr.NewHostName(hostName3)
 err3 := host3.Validate()
 if err3 == nil {
@@ -198,6 +200,7 @@ if err3 == nil {
 if err != nil || err2 != nil || err3 != nil {
 	// handle improperly formatted host name or address string
 }
+
 // use socket addresses
 fmt.Println(address, address2, address3)
 ```
