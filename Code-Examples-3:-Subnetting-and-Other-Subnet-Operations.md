@@ -675,7 +675,8 @@ func complementInLarger[
 
 	var collection S
 
-	//  initialize the pointer types satisfying the collection constraint to point to new collections
+	// initialize the pointer types satisfying the
+	// collection constraint to point to new collections
 	collection = collection.NewEmpty()
 
 	for _, addr := range subnets {
@@ -684,7 +685,8 @@ func complementInLarger[
 
 	complement := collection.ComplementIntoNew()
 
-	// We are only interested in the part of the complement that lies within the larger subnet, so we intersect with that larger subnet.
+	// We are only interested in the part of the complement that 
+	// lies within the larger subnet, so we intersect with that larger subnet.
 
 	var collectionLarger S
 
@@ -876,11 +878,13 @@ func negationOfConjunction[
 	unionComplement := firstCollection.JoinIntoNew(secondCollection).ComplementIntoNew()
 
 	// obtain the intersection of the complement of each set.
-	complementsIntersection := firstCollection.ComplementIntoNew().IntersectIntoNew(secondCollection.ComplementIntoNew())
+	complementsIntersection := firstCollection.ComplementIntoNew().IntersectIntoNew(
+		secondCollection.ComplementIntoNew())
 
-	// verify they are equal, and then print the list.
-
-	fmt.Println("\nnegation of conjunction collections are equal:", unionComplement.Equal(complementsIntersection))
+	// According to De Morgan's "Negation of a Conjunction" law, these two collections are equal. 
+	// Verify they are equal, and then print the list.
+	fmt.Println("\nnegation of conjunction collections are equal:",
+		unionComplement.Equal(complementsIntersection))
 	fmt.Println("\nResult is", unionComplement)
 	return unionComplement
 }
@@ -938,8 +942,8 @@ func negationOfDisjunction[
 	complementsUnion :=
 		firstCollection.ComplementIntoNew().JoinIntoNew(secondCollection.ComplementIntoNew())
 
-	// According to De Morgan's "Negation of a Disjunction" law, these two are equal. We verify that is the case, and then print the list.
-
+	// According to De Morgan's "Negation of a Disjunction" law, these two collections are equal. 
+	// Verify they are equal, and then print the list.
 	fmt.Println("\nnegation of disjunction collections are equal:",
 		intersectionComplement.Equal(complementsUnion))
 	fmt.Println("\nResult is", intersectionComplement)
