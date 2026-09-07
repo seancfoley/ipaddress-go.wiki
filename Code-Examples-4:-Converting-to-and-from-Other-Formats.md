@@ -89,7 +89,8 @@ Storing an IPv6 address, with no scope or zone, takes 16 bytes.  When using asci
 print := func(addr *ipaddr.IPv6Address, bytes []byte) {
 	fmt.Println("got", addr, "from []byte", bytes, "of len", len(bytes))
 }
-
+```
+```go
 addr := ipaddr.NewIPAddressString("102:304:506:708:90a:b0c:d0e:fff").
 	GetAddress().ToIPv6()
 
@@ -296,6 +297,7 @@ converted to 192.0.2.143
 converted back to fe80::5efe:c000:28f
 ```
 
+
 &#8203;
 ## Write/Read Addresses to/from Byte Buffer in Native Byte Order
 
@@ -318,7 +320,8 @@ ipv4Addresses := readFromBuffer(ipv4Bytes, ipaddr.IPv4ByteCount)
 ipv6Addresses := readFromBuffer(ipv6Bytes, ipaddr.IPv6ByteCount)
 fmt.Println(ipaddr.IPv4.String()+":", ipv4Addresses)
 fmt.Println(ipaddr.IPv6.String()+":", ipv6Addresses)
-
+```
+```go
 func getAddressStrings(addrStrs ...string) (res []ipaddr.IPAddressString) {
 	res = make([]ipaddr.IPAddressString, len(addrStrs))
 	for i, str := range addrStrs {
