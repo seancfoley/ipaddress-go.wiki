@@ -838,6 +838,7 @@ func createSeqRange(lower, upper string) *ipaddr.IPAddressSeqRange {
 }
 ```
 
+
 ### Negation of a Conjunction
 
 De Morgan's "Negation of a Conjunction" law states that the complement of the union of two sets is the same as the intersections of the complements of those two sets.  In set notation, this is expressed as `(A ∪ B)’ = A’ ∩ B’` for sets A and B. 
@@ -865,7 +866,7 @@ listResult := negationOfConjunction(firstList, secondList)
 
 trieResult := negationOfConjunction(firstTrie, secondTrie)
 ```
-Here we show just the list output, the first call to `negationgOfConjunction`.  We do not show the output for second call to `negationgOfConjunction` using tries because the tries are large, since the original inputs are sequential ranges that must be converted to CIDR prefix blocks when stored in tries.
+Here we show just the list output, the first call to `negationgOfConjunction`.  We do not show the output for second call to `negationgOfConjunction` because the tries are large.  The original inputs were sequential ranges.  Those ranges must be converted to CIDR prefix blocks when added to tries, resulting in tries that are larger than the sequential range lists.
 ```
 negation of conjunction collections are equal: true
 
