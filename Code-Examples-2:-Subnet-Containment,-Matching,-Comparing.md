@@ -39,7 +39,8 @@ contains("1::/64", "1::/112")
 contains("1::3-4:5-6", "1::4:5")
 contains("1-2::/64", "2::")
 contains("bla", "foo")
-
+```
+```go
 func contains(network, address string) {
 	one, two := ipaddr.NewIPAddressString(network), 
 		ipaddr.NewIPAddressString(address)
@@ -72,7 +73,8 @@ enclosingBlockContains(prefixedAddrStr, addrStr)
 prefixedAddrStr, addrStr = "1::f/64", "1::1"
 contains(prefixedAddrStr, addrStr)
 enclosingBlockContains(prefixedAddrStr, addrStr)
-
+```
+```go
 func enclosingBlockContains(network, address string) {
 	one, two := ipaddr.NewIPAddressString(network),
 		ipaddr.NewIPAddressString(address)
@@ -101,7 +103,8 @@ prefixContains(prefixedAddrStr, addrStr)
 prefixedAddrStr, addrStr = "1::f/64", "1::1"
 contains(prefixedAddrStr, addrStr)
 prefixContains(prefixedAddrStr, addrStr)
-
+```
+```go
 func prefixContains(network, address string) {
 	one, two := ipaddr.NewIPAddressString(network),
 		ipaddr.NewIPAddressString(address)
@@ -186,7 +189,8 @@ printPosition("1000::/125", "1000::7")
 printPosition("1000-2000::/125", "2000::7")
 
 printPosition("1000-2000::/125", "1a00::8")
-
+```
+```go
 func printPosition(subnetStr, addressStr string) {
 	fmt.Println(findPosition(subnetStr, addressStr))
 }
@@ -215,7 +219,8 @@ The `Enumerate` method provides one more way of [checking containment](#check-if
 ```go
 printContains("10.10.20.0/30", "10.10.20.3")
 printContains("10.10.20.0/30", "10.10.20.5")
-
+```
+```go
 func printContains(subnetStr, addressStr string) {
 	result := findPosition(subnetStr, addressStr)
 	position := result.position
@@ -286,7 +291,8 @@ func rng(lowerStr, upperStr, str string) {
 	fmt.Printf("%v contains %v %v\n",
 		rng, addr, rng.Contains(addr))
 }
-
+```
+```go
 rng("192.200.0.0", "192.255.0.0", "192.200.3.0")
 rng("2001:0db8:85a3::8a2e:0370:7334", "2001:0db8:85a3::8a00:ff:ffff",
 	"2001:0db8:85a3::8a03:a:b")
@@ -570,7 +576,8 @@ We find the subnet with the longest matching prefix, which is the the smallest s
 func add(trie *ipaddr.IPv4AddressTrie, addrStr string) {
 	trie.Add(ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4())
 }
-
+```
+```go
 trie := ipaddr.NewIPv4AddressTrie()
 trie.GetRoot().SetAdded() // makes 0.0.0.0/0 an added node
 add(trie, "127.0.0.1")
@@ -610,7 +617,8 @@ longPrefMatch(trie, "8.9.8.11")
 longPrefMatch(trie, "8.9.8.12")
 longPrefMatch(trie, "8.9.8.13")
 longPrefMatch(trie, "8.9.8.14")
-
+```
+```go
 func longPrefMatch(trie *ipaddr.IPv4AddressTrie, addrStr string) {
 	addr := ipaddr.NewIPAddressString(addrStr).GetAddress().ToIPv4()
 	result := trie.LongestPrefixMatch(addr)
@@ -1414,7 +1422,8 @@ candidate := ipaddr.NewIPAddressString("190.0.0.0").GetAddress()
 One way is to check the distance to each and every address, to find the closest.
 ```go
 fmt.Println(eachNear(ipAddresses, candidate))
-
+```
+```go
 func eachNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
 	var currentClosest *ipaddr.IPAddress
 	var currentDistance *big.Int
@@ -1442,7 +1451,8 @@ If you were to repeat this operation many times with different candidates, you m
 Here is a binary list search in the slice of addresses.
 ```go
 fmt.Println(listNear(ipAddresses, candidate))
-
+```
+```go
 func listNear(addresses []*ipaddr.IPAddress, candidate *ipaddr.IPAddress) *ipaddr.IPAddress {
 	// don't alter original slice
 	addresses = append(make([]*ipaddr.IPAddress, 0, len(addresses)), addresses...) 
@@ -1507,7 +1517,8 @@ for _, addr := range ipAddresses {
 }
 
 fmt.Println(trieNear(trie, candidate.ToAddressBase()))
-
+```
+```go
 func trieNear(trie ipaddr.AddressTrie, candidate *ipaddr.Address) *ipaddr.Address {
 	// We find the address closest from below, and the address closest from above
 	lower, higher := trie.Lower(candidate), trie.Higher(candidate)
@@ -1601,7 +1612,8 @@ for key, addr := range mappings {
 }
 fmt.Println("The trie is:")
 fmt.Println(trie)
-
+```
+```go
 func addToTrie(trie *ipaddr.IPv4AddressAssociativeTrie, entry, addr string) {
 	trie.Put(getAddr(addr), Info{entry})
 }
@@ -1649,7 +1661,8 @@ Given an address in the network, whether an employee or from some other origin, 
 printDetails(trie, "1.1.2.2") // known employee
 fmt.Println()
 printDetails(trie, "1.1.3.11") // unknown IP
-
+```
+```go
 func printDetails(trie *ipaddr.IPv4AddressAssociativeTrie, addrStr string) {
 	addr := getAddr(addrStr)
 	subnetNode := trie.LongestPrefixMatchNode(addr)
