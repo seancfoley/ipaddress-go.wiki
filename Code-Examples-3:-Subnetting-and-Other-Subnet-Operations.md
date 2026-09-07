@@ -510,16 +510,20 @@ func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressType
 		}
 	}
 
-	fmt.Println("\nThe result expressed as sequential ranges:")
-	printAll(result.SpanningSeqRangeIterator())
-
-	fmt.Println("\nExpressed as prefix blocks:")
-	printAll(result.SpanningPrefixBlockIterator())
-
-	fmt.Println("\nExpressed as sequential blocks:")
-	printAll(result.SpanningSeqBlockIterator())
+	showCollection(result)
 
 	return result
+}
+
+func showCollection[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](collection S) {
+	fmt.Println("\nThe result expressed as sequential ranges:")
+	printAll(collection.SpanningSeqRangeIterator())
+
+	fmt.Println("\nExpressed as prefix blocks:")
+	printAll(collection.SpanningPrefixBlockIterator())
+
+	fmt.Println("\nExpressed as sequential blocks:")
+	printAll(collection.SpanningSeqBlockIterator())
 }
 
 func printAll[T any](iterator ipaddr.Iterator[T]) {
@@ -716,6 +720,8 @@ is:
 ├─● 192.168.0.16 -> 192.168.0.255 (240)
 └─● 192.168.1.8 -> 192.168.1.255 (248)
 ```
+
+
 ### *Option 2: Remove from List with Larger Subnet*
 Alternatively, we could have removed the smaller subnets from a list with the larger.
 ```go
@@ -783,6 +789,8 @@ is:
     │ └─● 192.168.1.64/26 (64)
     └─● 192.168.1.128/25 (128)
 ```
+To show one of the result collections, or any other collection, as sequential ranges, prefix blocks, or sequential blocks, use the `showCollection` function from the [previous example](#option-1-use-collections-either-sequential-range-lists-or-containment-tries).
+
 
 
 &#8203;
