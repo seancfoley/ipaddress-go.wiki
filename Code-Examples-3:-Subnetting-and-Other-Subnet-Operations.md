@@ -933,13 +933,11 @@ func negationOfDisjunction[
 	E ipaddr.IPAddressTypeConstraint[E]](
 	firstCollection, secondCollection S) S {
 
-	// We start with the complement of the intersection of these two sets.
-
+	// obtain the complement of the intersection of these two sets
 	intersectionComplement :=
 		firstCollection.IntersectIntoNew(secondCollection).ComplementIntoNew()
 
-	// We now obtain the union of the complement of each set.
-
+	// obtain the union of the complement of each set
 	complementsUnion :=
 		firstCollection.ComplementIntoNew().JoinIntoNew(secondCollection.ComplementIntoNew())
 
