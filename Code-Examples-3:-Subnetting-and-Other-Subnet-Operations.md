@@ -511,8 +511,10 @@ list 3 is:
 ```
 This time we will remove the second and third from the first to produce the result, once again leaving all original collections unchanged.  We should see all addresses in the block `2001::/16` disappear in the result.  Once again, the original collections remain unchanged, as we use operations that produce new collections with each operation.
 ```go
-func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](
-		operator func(S, S) S, collections ...S) (result S) {
+func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E],
+	E ipaddr.IPAddressTypeConstraint[E]](
+	operator func(S, S) S, collections ...S) (result S) {
+
 	if len(collections) > 0 {
 		result = collections[0]
 		for _, collection := range collections[1:] {
@@ -525,7 +527,10 @@ func operateOnAll[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressType
 	return result
 }
 
-func showCollection[S ipaddr.IPAddressCollAddrConstraint[E], E ipaddr.IPAddressTypeConstraint[E]](collection S) {
+func showCollection[S ipaddr.IPAddressCollAddrConstraint[E],
+	E ipaddr.IPAddressTypeConstraint[E]](
+	collection S) {
+
 	fmt.Println("\nThe result expressed as sequential ranges:")
 	printAll(collection.SpanningSeqRangeIterator())
 
