@@ -994,7 +994,7 @@ ipRangeStrs := [][2]string{
 }
 ```
 We will select those ranges which contain the address `88.255.1.1`.
-
+### *Option 1: Linear Search the Sequential Ranges Individually*
 One way is to use sequential ranges, iterating through each. This is O(n), where n is the number of ranges.
 ```go
 var ipRanges []*ipaddr.IPAddressSeqRange
@@ -1027,6 +1027,7 @@ range 8 82.200.127.52 -> 103.192.63.244 contains 88.255.1.1
 range 9 88.250.248.235 -> 188.18.253.203 contains 88.255.1.1
 range 10 88.250.248.235 -> 212.74.202.30 contains 88.255.1.1
 ```
+### *Option 2: Binary Search an Associative Address Trie*
 The following is an alternative algorithm using a trie.  Each search is a constant time operation O(1).  Building the trie is O(n).  So this is best for cases where you may be doing multiple searches to find the containing ranges, and the list of ranges is fixed, or is not changing much.
 
 We convert each range to spanning blocks that can be added to an associative address trie, and map each block to its originating range.
@@ -1124,6 +1125,7 @@ Our example block to check for intersection is 2001:4800:7825:103:be76:4000::/84
 ```go
 candidate := ipaddr.NewIPAddressString("2001:4800:7825:103:be76:4000::/84").GetAddress()	
 ```
+### *Option 1: Linear Search*
 One way is to simply iterate through the prefix blocks and addresses:
 ```go
 containing := make([]*ipaddr.IPAddress, 0, len(ipv6BlockStrs))
@@ -1143,6 +1145,7 @@ Output:
 contained by [2001:4800:7800::/40 2001:4800:7825:103::/64 2001:4800:7825:103:be76::/80]
 contains [2001:4800:7825:103:be76:4eff:fe10:2e49 2001:4800:7825:103:be76:4eff:fe10:2e48 2001:4800:7825:103:be76:4eff::/96 2001:4800:7825:103:be76:4efe::/96]
 ```
+### *Option 2: Binary Search an Address Trie*
 Suppose you wanted to repeat this operation many times against the same set of blocks.
 Then comparing every block in the list, every time, is expensive, especially if the list is large or the check is repeated many times.
 In such cases a more efficient option is to use a trie.
@@ -1177,7 +1180,7 @@ contains [2001:4800:7825:103:be76:4efe::/96 2001:4800:7825:103:be76:4eff::/96 20
 ## Select Address Ranges Intersecting with Arbitrary Range
 Given a list of sequential address ranges, we find which ones intersect with a given range.
 This is similar to the previous example, although range intersection is not always containment, as is the case with CIDR blocks.
-
+### *Option 1: Linear Search*
 Much like the previous example for CIDR blocks, one way is to simply iterate through the ranges.
 		
 We reuse the array of 28 ranges in the variable `ipRanges` from the [second-previous example](#select-address-ranges-containing-arbitrary-address-or-subnet).
@@ -1199,6 +1202,7 @@ Output:
 ```
 intersects:  [26.154.36.255 -> 192.250.200.250 37.99.32.76 -> 62.192.232.40 37.99.32.76 -> 141.101.231.182 46.56.236.163 -> 195.231.4.217 26.154.36.255 -> 82.200.127.52 37.99.32.144 -> 185.148.82.122 37.99.32.144 -> 194.59.250.237 46.56.236.163 -> 186.169.171.32 62.109.3.240 -> 91.87.64.89 62.109.11.226 -> 62.192.232.40 82.200.127.52 -> 103.192.63.244]
 ```
+### *Option 2: Binary Search an Address Trie*
 Much like the previous example, when you need to repeat this operation many times against the same list of ranges,
 and that list of ranges may be large, then comparing with each and every range in the list is expensive.
 Once again, a more efficient option is to use a trie.
@@ -1520,7 +1524,7 @@ Output:
 ```
 188.18.253.203
 ```
-### *Options 4 and 5: Binary Search a Collection*
+### *Option 4: Binary Search a Sequential Range List*
 The following function uses generic types to search with either one of the collection options:
 ```go
 func collectionNear[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTypeConstraint[E]](
@@ -1547,10 +1551,13 @@ func collectionNear[S ipaddr.IPAddressCollConstraint[S, E], E ipaddr.IPAddressTy
 	return closest(candidate, lower, higher)
 }
 ```
-We can search using either of the collection options, a sequential range list or a containment trie.
+We can search using one of the collection options, a sequential range list:
 ```go
 fmt.Println(collectionNear[*ipaddr.IPAddressSeqRangeList](ipAddresses, candidate))
-
+```
+### *Option 5: Binary Search a Containment Trie*
+We can reuse the same generic function to search with the other collection type provided, so we now search using a containment trie:
+```
 fmt.Println(collectionNear[*ipaddr.IPAddressContainmentTrie](ipAddresses, candidate))
 ```
 Output:
