@@ -881,7 +881,8 @@ func negationOfConjunction[
 	complementsIntersection := firstCollection.ComplementIntoNew().IntersectIntoNew(
 		secondCollection.ComplementIntoNew())
 
-	// According to De Morgan's "Negation of a Conjunction" law, these two collections are equal. 
+	// According to De Morgan's "Negation of a Conjunction" law,
+	// these two collections are equal. 
 	// Verify they are equal, and then print the list.
 	fmt.Println("\nnegation of conjunction collections are equal:",
 		unionComplement.Equal(complementsIntersection))
@@ -942,7 +943,8 @@ func negationOfDisjunction[
 	complementsUnion :=
 		firstCollection.ComplementIntoNew().JoinIntoNew(secondCollection.ComplementIntoNew())
 
-	// According to De Morgan's "Negation of a Disjunction" law, these two collections are equal. 
+	// According to De Morgan's "Negation of a Disjunction" law,
+	// these two collections are equal. 
 	// Verify they are equal, and then print the list.
 	fmt.Println("\nnegation of disjunction collections are equal:",
 		intersectionComplement.Equal(complementsUnion))
