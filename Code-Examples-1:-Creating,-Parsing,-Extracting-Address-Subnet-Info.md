@@ -40,7 +40,8 @@ By default, CIDR IP addresses with a host of zero (or IPAddress ranges whose bou
 ```go
 parse("1.2.0.0/16") // this is a subnet of 65536 addresses, the 0.0 host makes it a network
 parse("1.2.3.4/16") // this is a single address, since the host is 3.4
-
+```
+```go
 func parse(addressStr string) {
 	addr := ipaddr.NewIPAddressString(addressStr).GetAddress()
 	fmt.Printf("count of %v is %v\n", addressStr, addr.GetCount())
@@ -64,7 +65,8 @@ If you wish to see the network and host bits, use the method `ToBinaryString()`
 ```go
 parseAddress("1.2.0.0/16")
 parseAddress("1.2.3.4/16")
-		
+```
+```go
 func parseAddress(addressStr string) {
 	addr := ipaddr.NewIPAddressString(addressStr).GetAddress().GetLower()
 	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
@@ -79,7 +81,8 @@ Output:
 ```go
 parseAddressHost("1.2.0.0/16")
 parseAddressHost("1.2.3.4/16")
-		
+```
+```go
 func parseAddressHost(addressStr string) {
 	addr := ipaddr.NewIPAddressString(addressStr).GetAddress()
 	if addr.IsSinglePrefixBlock() {
@@ -98,7 +101,8 @@ Output:
 ```go
 parseHostAddress("1.2.0.0/16")
 parseHostAddress("1.2.3.4/16")
-		
+```
+```go
 func parseHostAddress(addressStr string) {
 	addrStr := ipaddr.NewIPAddressString(addressStr)
 	addr := addrStr.GetHostAddress() // ignores prefix length
@@ -116,7 +120,8 @@ count of 1.2.3.4/16 is 1
 ```go
 parseSubnet("1.2.0.0/16")
 parseSubnet("1.2.3.4/16")
-
+```
+```go
 func parseSubnet(str string) {
 	addr := ipaddr.NewIPAddressString(str).GetAddress().ToPrefixBlock()
 	fmt.Printf("count of %v is %v\n", addr, addr.GetCount())
@@ -140,7 +145,8 @@ check("1.2.a.4")
 check("::1")
 check("[::1]")
 check("1.2.?.4")
-
+```
+```go
 func check(hostStr string) {
 	host := ipaddr.NewHostName(hostStr)
 	err := host.Validate()
@@ -348,7 +354,8 @@ The code is entirely polymorphic.  Note the [addresses are subnets since hosts a
 ```go
 cidr("192.168.10.0/24")
 cidr("2001:db8:abcd:0012::/64")
-
+```
+```go
 func cidr(str string) {
 	addrString := ipaddr.NewIPAddressString(str)
 	addr := addrString.GetAddress()
@@ -480,7 +487,8 @@ func isMulticast(addressStr string) {
 	result := addr.IsMulticast()
 	fmt.Printf("%v is multicast %t\n", addr, result)
 }
-
+```
+```go
 isMulticast("224.0.0.0/4")
 isMulticast("ff00::/64")
 isMulticast("224-239.0.0.1-5")
@@ -521,7 +529,8 @@ checkStr(addrStr.Wrap())
 // or make it default behaviour using your own function
 addrStr = NewIPAddressString(str)
 checkStr(addrStr.Wrap())
-
+```
+```go
 func NewIPAddressString(str string) *ipaddr.IPAddressString {
 	return ipaddr.NewIPAddressStringParams(str, strParams)
 }
@@ -558,7 +567,8 @@ checkStr(hostName.Wrap())
 // or make it default behaviour using fixed params with your own class
 hostName = NewHostName(str)
 checkStr(hostName.Wrap())
-
+```
+```go
 func NewHostName(str string) *ipaddr.HostName {
 	return ipaddr.NewHostNameParams(str, hostParams)
 }
